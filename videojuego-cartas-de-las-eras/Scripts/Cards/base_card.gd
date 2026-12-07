@@ -120,6 +120,8 @@ var hand_rotation: float = 0.0
 # La carta ya subió.
 var is_raised: bool = false
 var raise_tween: Tween
+# Controlar animaciones de volteo.
+var is_setup: bool = false
 
 # Estado de arrastre/click.
 var press_position: Vector2 = Vector2.ZERO

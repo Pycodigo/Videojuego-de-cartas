@@ -57,6 +57,8 @@ var turn_cnt: int = 0
 var max_actions: int = 3
 var current_actions: int
 
+var stats_show: bool = false
+
 
 func _ready() -> void:
 	# Decir el turno actual.
@@ -315,6 +317,7 @@ func organize_hand_AI() -> void:
 		print(local_pos)
 		print(card.card_name, " IA actual: ", card.position)
 		print(card.card_name, " IA destino: ", local_pos)
+		print("ORGANIZE: ", card.card_name, " | Destino: ", rot)
 		# Mover las cartas a la mano de forma fluida.
 		var tween = create_tween()
 		tween.tween_property(card, "position", local_pos, 0.3)\
@@ -404,84 +407,15 @@ func _AI_place_card_in_slot(ai_best_card) -> bool:
 	# Buscar todos los slots de IA disponibles.
 	for slot in ai_slots.get_children():
 		if slot.slot_owner == slot.SlotOwner.AI and not slot.occupied and slot.try_place_card(ai_best_card):
-			# Crear animación de volteo.
-			var flip_tween = create_tween()
-			
-			# Hacer animación de volteo.
-			var flip_start = flip_tween.tween_property(ai_best_card.card_panel, "scale:x", 0, 0.3)\
-			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-			flip_tween.tween_callback(func():
-				# Ocultar el cover.
-				ai_best_card.cover.visible = false
-			)
-			var flip_ends = flip_tween.tween_property(ai_best_card.card_panel, "scale:x", 1, 0.3)\
-			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-			await flip_ends.finished
-			
-			# Crear resto de animaciones.
-			var tween = create_tween()
-			
-			# Poner rotación a 0º.
-			tween.tween_property(ai_best_card, "rotation_degrees", ai_best_card.original_rotation, 0.2)\
-			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-
-			# Mover la carta al centro del slot.
-			# Usar get_global_rect() para obtener posición y tamaño reales del slot.
-			var slot_rect = slot.get_global_rect()
-
-			var target_scale = slot_rect.size / ai_best_card.card_size
-			ai_best_card.slot_scale = target_scale
-			ai_best_card.card_panel.pivot_offset = Vector2.ZERO
-
-			tween.parallel().tween_property(ai_best_card.card_panel, "scale", target_scale, 0.3)\
-			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-			tween.parallel().tween_property(ai_best_card.card_panel, "global_position", slot_rect.position, 0.3)\
-			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-			
-			ai_best_card.slot_pos = slot_rect.position
-			
-			# Ocultar stats normales (se ven mal).
-			for stat in [ai_best_card.hp_border_texture, ai_best_card.hp_text, ai_best_card.hp_texture, 
-			ai_best_card.energy_cost_text, ai_best_card.energy_cost_texture, 
-			ai_best_card.energy_cost_border_texture, ai_best_card.ability_text, 
-			ai_best_card.attack_text, ai_best_card.attack_texture, 
-			ai_best_card.defense_text, ai_best_card.defense_texture, 
-			ai_best_card.cooldown_text, ai_best_card.cooldown_texture]:
-				tween.parallel().tween_property(stat, "modulate:a", 0.0, 0.2)\
-				.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-			
-			# Posiciones destino en esquinas (relativas al 300x400 de la carta).
-			var corners = {
-				ai_best_card.hp_zoom_texture:           Vector2(-80, -15),      # Esquina superior izquierda.
-				ai_best_card.energy_cost_zoom_texture:  Vector2(220, -15),      # Esquina superior derecha.
-				ai_best_card.attack_zoom_texture:       Vector2(-80, 350),      # Esquina inferior izquierda.
-				ai_best_card.defense_zoom_texture:      Vector2(220, 350),      # Esquina inferior derecha.
-				# ai_best_card.cooldown_zoom_texture:     Vector2(70, 130),      # Centro.
-				ai_best_card.cooldown_zoom_texture:     Vector2(70, 400),       # Abajo del todo.
-				# ai_best_card.ability_zoom_texture:      Vector2(-60, 210),     # Centro un poco más abajo.
-				ai_best_card.ability_zoom_texture:      Vector2(-60, 270),      # Centro un poco más abajo.
-			}
-
-			for stat_zoom in corners:
-				stat_zoom.visible = true
-				stat_zoom.modulate.a = 0.0
-				tween.tween_property(stat_zoom, "modulate:a", 1.0, 0.1)\
-				.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-				tween.parallel().tween_property(stat_zoom, "scale", Vector2(2, 2), 0.1)\
-				.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-				tween.parallel().tween_property(stat_zoom, "position", corners[stat_zoom], 0.1)\
-				.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT).set_delay(0.08)
-
-			# Actualizar la posición original por si se deselecciona después.
-			tween.tween_callback(func():
-				ai_best_card.original_position_global = ai_best_card.card_panel.global_position
-			)
-			
 			ai_best_card.is_in_slot = true
 			ai_best_card.in_hand = false
 			ai_best_card.current_slot = slot
+			
 			organize_hand_AI()
+			await _AI_setup_cards(ai_best_card, slot)
 			return true
+		print("Padre de la carta: ", ai_best_card.get_parent().name)
+		print("Rotación inicial: ", ai_best_card.rotation_degrees)
 	
 	# Todos los slots estaban ocupados.
 	print("Ningún slot está libre.")
@@ -727,12 +661,12 @@ func _pass_turn() -> void:
 		# Acaba de terminar el jugador.
 		# Va a empezar la IA.
 		for slot in ai_slots.get_children():
+			var card = slot.current_card
 			if slot == ai_discard_slot:
 				continue
 			
 			if slot.occupied:
 				has_cards = true
-				var card = slot.current_card
 				
 				await card._deactivate_actions()
 				card.action_clicked = 0
@@ -754,6 +688,7 @@ func _pass_turn() -> void:
 		# Comprobar si hay, al menos, alguna carta en juego.
 		if not player_slots_have_cards():
 			print("No hay cartas en juego. Se pone al menos una.")
+			stats_show = false
 			return
 		
 		# Decidir al azar quién empieza.
@@ -810,4 +745,180 @@ func _draw_per_turn() -> void:
 				player_energy_bar.spend_energy(-5)
 
 func _on_finish_turn_btn_pressed() -> void:
-	await _pass_turn()
+	if turn_cnt == 0 and player_slots_have_cards():
+		await _AI_reveal_cards()
+		await _pass_turn()
+	else:
+		await _pass_turn()
+
+# Hacer animaciones de volteo.
+func _AI_setup_cards(card, slot) -> void:
+	print("¿Ya está configurada?: ", card.is_setup)
+	# Evitar ejecutar la animación dos veces sobre la misma carta.
+	if card.is_setup:
+		return
+	card.is_setup = true
+	print("SETUP: ", card.card_name, " | Inicial: ", card.rotation_degrees)
+
+	var slot_rect = slot.get_global_rect()
+	var target_scale = slot_rect.size / card.card_size
+
+	card.slot_scale = target_scale
+	card.slot_pos = slot_rect.position
+	card.card_panel.pivot_offset = Vector2.ZERO
+
+	var tween = create_tween()
+	tween.set_parallel(true)
+
+	# Colocar y ajustar la carta.
+	# Los segundos deben coincidir con los de escala y posición; de lo contrario, suceden errores.
+	tween.tween_property(card, "rotation_degrees", 0.0, 0.3)\
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+	tween.tween_property(card.card_panel, "scale", target_scale, 0.3)\
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+	tween.tween_property(card.card_panel, "global_position", slot_rect.position, 0.3)\
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+	# Ocultar stats normales (se ven mal).
+	for stat in [card.hp_border_texture, card.hp_text, card.hp_texture, 
+		card.energy_cost_text, card.energy_cost_texture, 
+		card.energy_cost_border_texture, card.ability_text, 
+		card.attack_text, card.attack_texture, 
+		card.defense_text, card.defense_texture, 
+		card.cooldown_text, card.cooldown_texture]:
+		tween.parallel().tween_property(stat, "modulate:a", 0.0, 0.2)\
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+	# Posiciones de las estadísticas ampliadas.
+	var corners = {
+		card.hp_zoom_texture: Vector2(-80, -15),
+		card.energy_cost_zoom_texture: Vector2(220, -15),
+		card.attack_zoom_texture: Vector2(-80, 350),
+		card.defense_zoom_texture: Vector2(220, 350),
+		card.cooldown_zoom_texture: Vector2(70, 400),
+		card.ability_zoom_texture: Vector2(-60, 270)
+	}
+	
+	var stat_zoom_tween = create_tween()
+
+	for stat_zoom in corners:
+		stat_zoom.visible = false
+		stat_zoom.modulate.a = 0.0
+
+	await tween.finished
+	card.original_position_global = card.card_panel.global_position
+	
+	# Si la partida ya ha comenzado, descubrir automáticamente.
+	if stats_show:
+		await _AI_reveal_card(card)
+	
+	print("Rotación final: ", card.rotation_degrees)
+	print("SETUP: ", card.card_name, " | Final: ", card.rotation_degrees)
+
+
+# Voltear las cartas de la IA y mostrar sus estadísticas.
+func _AI_reveal_cards() -> void:
+	var cards_to_flip: Array = []
+
+	for slot in ai_slots.get_children():
+		if slot == ai_discard_slot or not slot.occupied:
+			continue
+
+		cards_to_flip.append(slot.current_card)
+
+	if cards_to_flip.is_empty():
+		return
+
+	# Primera mitad del volteo.
+	var flip_tween = create_tween()
+	flip_tween.set_parallel(true)
+
+	for card in cards_to_flip:
+		flip_tween.tween_property(card.card_panel, "scale:x", 0.0, 0.3)\
+			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+	await flip_tween.finished
+
+	# Descubrir las cartas.
+	for card in cards_to_flip:
+		card.cover.visible = false
+
+	# Segunda mitad: recuperar anchura y mostrar estadísticas.
+	var reveal_tween = create_tween()
+	reveal_tween.set_parallel(true)
+
+	for card in cards_to_flip:
+		card.card_panel.scale.x = 0.0
+
+		_add_reveal_animation(card, reveal_tween)
+
+		reveal_tween.tween_property(
+			card.card_panel,
+			"scale:x",
+			card.slot_scale.x,
+			0.3
+		).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+	await reveal_tween.finished
+	stats_show = true
+
+# Voltear una carta individual de la IA.
+func _AI_reveal_card(card) -> void:
+	# Primera mitad del volteo.
+	var flip_tween = create_tween()
+
+	flip_tween.tween_property(card.card_panel, "scale:x", 0.0, 0.3)\
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+	await flip_tween.finished
+
+	# Descubrir la carta.
+	card.cover.visible = false
+
+	# Recuperar anchura y mostrar estadísticas.
+	card.card_panel.scale.x = 0.0
+
+	var reveal_tween = create_tween()
+	reveal_tween.set_parallel(true)
+
+	_add_reveal_animation(card, reveal_tween)
+
+	reveal_tween.tween_property(
+		card.card_panel,
+		"scale:x",
+		card.slot_scale.x,
+		0.3
+	).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+	await reveal_tween.finished
+
+# Animar las estadísticas ampliadas de una carta.
+func _add_reveal_animation(card, reveal_tween: Tween) -> void:
+	var corners = {
+		card.hp_zoom_texture: Vector2(-80, -15),
+		card.energy_cost_zoom_texture: Vector2(220, -15),
+		card.attack_zoom_texture: Vector2(-80, 350),
+		card.defense_zoom_texture: Vector2(220, 350),
+		card.cooldown_zoom_texture: Vector2(70, 400),
+		card.ability_zoom_texture: Vector2(-60, 270)
+	}
+
+	for stat_zoom in corners:
+		stat_zoom.visible = true
+		stat_zoom.modulate.a = 0.0
+		stat_zoom.scale = Vector2(0.5, 0.5)
+		stat_zoom.position = Vector2(70, 180)
+
+		# Animar aparición, tamaño y posición.
+		reveal_tween.tween_property(stat_zoom, "modulate:a", 1.0, 0.25)\
+			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
+		reveal_tween.parallel().tween_property(
+			stat_zoom, "scale", Vector2(2, 2), 0.3
+		).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+		reveal_tween.parallel().tween_property(
+			stat_zoom, "position", corners[stat_zoom], 0.3
+		).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
