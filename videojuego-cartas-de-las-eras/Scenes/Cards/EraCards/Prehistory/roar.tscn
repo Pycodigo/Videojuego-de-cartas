@@ -1,0 +1,22 @@
+[gd_scene load_steps=5 format=3 uid="uid://olhp0b42p1tp"]
+
+[ext_resource type="PackedScene" uid="uid://bdgn8pdlqvb0d" path="res://Scenes/Cards/EraCards/base_era_card.tscn" id="1_vdmwi"]
+[ext_resource type="Script" uid="uid://cs2ycyiodniuv" path="res://Scripts/EraCards/Prehistory/roar.gd" id="2_fkiqs"]
+[ext_resource type="Texture2D" uid="uid://kl8ah8cltw4d" path="res://Images/Prehistory/rugidito.png" id="2_vdmwi"]
+[ext_resource type="Texture2D" uid="uid://7rsom41h63x6" path="res://Images/EraIcons/Simbolo Prehistoria.png" id="3_fkiqs"]
+
+[node name="Roar" instance=ExtResource("1_vdmwi")]
+script = ExtResource("2_fkiqs")
+
+[node name="EraTexture" parent="EraCard" index="3"]
+offset_left = -12.1
+offset_top = -11.0
+offset_right = 11.9
+offset_bottom = 8.0
+texture = ExtResource("3_fkiqs")
+
+[node name="CardTexture" parent="EraCard" index="4"]
+offset_left = 5.0
+offset_right = 294.0
+offset_bottom = 329.0
+texture = ExtResource("2_vdmwi")

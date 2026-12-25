@@ -1,7 +1,7 @@
 [gd_scene load_steps=15 format=3 uid="uid://yloww08rggwj"]
 
 [ext_resource type="Script" uid="uid://dxccmaeolqjgo" path="res://Scripts/energy_battery_bar.gd" id="1_86bbi"]
-[ext_resource type="Shader" uid="uid://vcvmyn0fwed5" path="res://Shaders/energy_battery_bar.gdshader" id="2_k746f"]
+[ext_resource type="Shader" uid="uid://vcvmyn0fwed5" path="res://Resources/Shaders/energy_battery_bar.gdshader" id="2_k746f"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_0a6l4"]
 bg_color = Color(0.720467, 0.720468, 0.720467, 1)

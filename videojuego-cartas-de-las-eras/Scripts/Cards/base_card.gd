@@ -157,6 +157,10 @@ var hurt_color = Color("#ff0a06")
 # Stats actuales (o en uso).
 var def_used: int = 0
 var actual_atk: int = 0
+var atk_changed: int = 0
+var def_changed: int = 0
+# Cambios de stats temporales.
+var temporary_def: int = 0
 
 
 func _ready() -> void:
@@ -241,6 +245,7 @@ func init_card():
 
 # Zoom de la carta.
 func _show_zoom() -> void:
+	print("Mostrando zoom...")
 	board.atk_indicator.hide()
 	
 	if is_in_ai and in_hand or board.is_ai_turn:
@@ -684,7 +689,7 @@ func _on_basic_card_gui_input(event: InputEvent) -> void:
 
 					tween.tween_property(
 						card_panel,
-						"position",
+						"position", 
 						card_panel_original_position,
 						0.3
 					).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
@@ -761,6 +766,13 @@ func _try_drop_on_slot() -> void:
 				card_panel.global_position = original_position_global
 				return
 			if slot.try_place_card(self):
+				if board.active_era_card != null:
+					for effect in board.active_era_card.card_effects:
+						board.active_era_card.effect_manager._apply_effect_to_card(
+							effect,
+							self,
+							board.active_era_card.era_name
+						)
 				# El movimiento tuvo éxito: AHORA sí liberamos el slot antiguo
 				# (si la carta venía de otro slot), nunca antes de saber que
 				# el nuevo slot la aceptó.
@@ -940,7 +952,6 @@ func _on_card_left_clicked() -> void:
 		return
 	
 	print("Click izquierdo sobre la carta...\nClick on hand: ", in_hand)
-	cannot_zoom = true
 	
 	if not is_in_ai and board.pause_while_deciding == false:
 		# Crear animaciones.
@@ -1171,15 +1182,23 @@ func _on_def_btn_pressed() -> void:
 	_deselect_card()
 	_activate_action() 
 	
-	# Usamos la defensa base (con animaciones).
-	while def_used < base_defense:
-		def_used += 1
+	# Usamos la defensa base modificada por la era (con animaciones).
+	temporary_def = maxi(0, base_defense + def_changed)
+	var target_defense = maxi(0, def_used + temporary_def)
+	print("Defensa inicial: ", def_used)
+	print("Defensa objetivo: ", target_defense)
+	while def_used != target_defense:
+		if def_used < target_defense:
+			def_used += 1
+		else:
+			def_used -= 1
 		
 		# Actualizar lo visual.
 		defense_text.text = str(def_used)
 		defense_zoom_text.text = str(def_used)
 		def_num_detail.text = str(def_used)
 		await get_tree().create_timer(0.08).timeout
+	print("Defensa final: ", def_used)
 	
 	# Cambiar color.
 	defense_zoom_text.add_theme_color_override("font_color", Color.BLUE)

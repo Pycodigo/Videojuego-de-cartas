@@ -1,0 +1,17 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://dqc184v4s7wfr"
+
+[deps]
+
+files=["res://Translations/mini_cards.es.translation", "res://Translations/mini_cards.en.translation", "res://Translations/mini_cards.gl.translation"]
+
+source_file="res://Translations/mini_cards.csv"
+dest_files=["res://Translations/mini_cards.es.translation", "res://Translations/mini_cards.en.translation", "res://Translations/mini_cards.gl.translation"]
+
+[params]
+
+compress=true
+delimiter=0

@@ -7,22 +7,23 @@ const MAX_PER_CARD: int = 31 # Máximo de cartas de una misma.
 const FILTER_TAG_SCENE := preload("res://Scenes/filter_tag.tscn")
 
 # Nodos.
-@onready var collection_grid: GridContainer = $ColectionBar/ScrollContainer/GridContainer
-@onready var deck_list: VBoxContainer = $DeckBar/ScrollContainer/DeckList
-@onready var deck_name: LineEdit = $TopBar/HBoxContainer/DeckNameInput
-@onready var count_deck_label: Label = $DeckBar/Header/HeaderDeck/CountDeck
-@onready var progress_bar: ProgressBar = $DeckBar/Header/ProgressBar
-@onready var tag_filter: FlowContainer = $ColectionBar/TagFilter
-@onready var search_bar: LineEdit = $ColectionBar/LineEdit
-@onready var cards_resume: FlowContainer = $DeckBar/CardsResume
-@onready var cards_resume_separator: HSeparator = $DeckBar/HSeparator6
-@onready var info_deck: Label = $DeckBar/Info
-@onready var count_colection: Label = $ColectionBar/HeaderColection/CountColection
+@onready var collection_grid: GridContainer = $Main/MainContent/ColectionBar/ScrollContainer/GridContainer
+@onready var collection_scroll: ScrollContainer = $Main/MainContent/ColectionBar/ScrollContainer
+@onready var deck_list: VBoxContainer = $Main/MainContent/DeckBar/ScrollContainer/DeckList
+@onready var deck_name: LineEdit = $Main/TopBar/HBoxContainer/DeckNameInput
+@onready var count_deck_label: Label = $Main/MainContent/DeckBar/Header/HeaderDeck/CountDeck
+@onready var progress_bar: ProgressBar = $Main/MainContent/DeckBar/Header/ProgressBar
+@onready var tag_filter: FlowContainer = $Main/MainContent/ColectionBar/TagFilter
+@onready var search_bar: LineEdit = $Main/MainContent/ColectionBar/LineEdit
+@onready var cards_resume: FlowContainer = $Main/MainContent/DeckBar/CardsResume
+@onready var cards_resume_separator: HSeparator = $Main/MainContent/DeckBar/HSeparator6
+@onready var info_deck: Label = $Main/MainContent/DeckBar/Info
+@onready var count_colection: Label = $Main/MainContent/ColectionBar/HeaderColection/CountColection
 
 # Botones de filtros.
-@onready var card_type_btn = $ColectionBar/Filter/ButtonFilters/CardTypeOption
-@onready var era_option_btn = $ColectionBar/Filter/ButtonFilters/EraOption
-@onready var ability_type_btn = $ColectionBar/Filter/ButtonFilters/AbilityTypeOption
+@onready var card_type_btn = $Main/MainContent/ColectionBar/Filter/ButtonFilters/CardTypeOption
+@onready var era_option_btn = $Main/MainContent/ColectionBar/Filter/ButtonFilters/EraOption
+@onready var ability_type_btn = $Main/MainContent/ColectionBar/Filter/ButtonFilters/AbilityTypeOption
 
 # Filas del mazo actual, indexadas por el nombre de la carta (card_name).
 var deck_rows: Dictionary = {}
@@ -62,6 +63,7 @@ const ABILITY_TYPES := [
 ]
 
 func _ready() -> void:
+	_build_cards_collection()
 	info_deck.visible = false
 	cards_resume_separator.visible = false
 	count_colection.text = str(collection_grid.get_child_count())
@@ -205,10 +207,15 @@ func apply_filters() -> void:
 
 		if not search_text.is_empty():
 			var card_name = tr(mini_card.card_name).to_lower()
-			var ability_name = tr(mini_card.ability_name).to_lower()
+			var ae_name
+			# Como puede ser también efecto, se pregunta.
+			if "ability_name" in mini_card:
+				ae_name = tr(mini_card.ability_name).to_lower()
+			elif "effect_name" in mini_card:
+				ae_name = tr(mini_card.effect_name).to_lower()
 			var search = search_text.to_lower()
 
-			if not card_name.contains(search) and not ability_name.contains(search):
+			if not card_name.contains(search) and not ae_name.contains(search):
 				visible = false
 
 		# Filtros normales
@@ -232,6 +239,7 @@ func apply_filters() -> void:
 					visible = false
 					break
 		mini_card.visible = visible
+		print(mini_card.card_name, " | Visible: ", mini_card.visible, " | Posición: ", mini_card.position)
 
 func update_filter_tags() -> void:
 	# Eliminar etiquetas actuales.
@@ -312,6 +320,54 @@ func _setup_filters() -> void:
 	era_option_btn.select(0)
 	ability_type_btn.select(0)
 
+# Poner en el grid todas las cartas creadas.
+func _build_cards_collection() -> void:
+	# Ruta de las cartas.
+	var mc_path = "res://Scenes/MiniCards/"
+	# Llamar a la función recursiva.
+	_scan_directory(mc_path)
+
+# Recorrer directorio.
+func _scan_directory(path: String) -> void:
+	var dir = DirAccess.open(path)
+	if not dir:
+		print("La carpeta no existe.")
+		return
+	
+	# Obtener y recorrer archivos.
+	var mc_files = dir.get_files()
+	print("Carpeta: ", path, " | Archivos: ", mc_files)
+	
+	for mc_file in mc_files:
+		# Comprobar extensión y excluir cartas base.
+		if not mc_file.ends_with(".tscn") or mc_file.contains("base"):
+			continue
+		
+		var mc_complete_path = path + mc_file
+		
+		# Cargar la ruta de la carta.
+		var mc_scene = load(mc_complete_path)
+		
+		if not mc_scene:
+			continue
+		
+		# Instanciarla.
+		var mc_node = mc_scene.instantiate()
+		
+		# Añadir al grid.
+		collection_grid.add_child(mc_node)
+	
+	# Obtener subcarpetas (Prehistory, Future...).
+	var mc_dir = dir.get_directories()
+	
+	for dir_name in mc_dir:
+		if dir_name.contains("Test"):
+			continue
+		
+		# Ruta con subcarpetas.
+		var subpath = path + dir_name + "/"
+		# Se llama a sí misma.
+		_scan_directory(subpath)
 
 func _on_card_type_option_item_selected(index: int) -> void:
 	if index <= 1:
@@ -411,5 +467,4 @@ func _on_btn_draft_pressed() -> void:
 
 
 func _on_btn_back_pressed() -> void:
-	DeckDraft.clear_draft()
 	get_tree().change_scene_to_file("res://Scenes/main.tscn")

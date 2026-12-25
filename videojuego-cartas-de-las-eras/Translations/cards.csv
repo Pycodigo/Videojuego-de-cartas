@@ -22,3 +22,9 @@ BASE_DETAIL_TEXT,Base:,Base:,Base:
 CARD_THE_WALL_NAME,Fortazela,THE WALL,Fortaleza
 CARD_THE_WALL_ABILITY,Señuelo,Follow Me,Señuelo
 CARD_THE_WALL_ABILITY_DESCRIPTION,"Durante el turno del rival, esta carta absorbe la mitad del daño que fuera recibido a otra carta aliada. El daño que recibe ignora 6 de su propia DEF.","During the opponent's turn, this card absorbs half of the damage that would be taken to another allied card. The damage that it takes ignores 6 of its own DEF.","Durante o turno do opoñente, esta carta absorbe a metade do dano que recibiu outra carta aliada. O dano que recibe ignora 6 da propia DEF."
+DURATION_TURNS_DETAIL,Duración en turnos,Duration in turns,Duración en turnos
+EFFECT_NAME_DETAIL,Nombre del efecto,Effect´s name,Nome do efecto
+CARD_ROAR_HORDE_NAME,Rugido de la Horda,Roar of the Horde,Ruxido da Horda
+CARD_ROAR_HORDE_EFFECT,Rugido,Roar,Ruxido
+CARD_ROAR_HORDE_BENEFIT,Tus cartas de Prehistoria ganan +2 ATK adicional.,Your Prehistory cards gain an additional +2 ATK.,As túas cartas de Prehistoria gañan +2 ATK adicional.
+CARD_ROAR_HORDE_PENALIZE,Las cartas de otras eras pierden -1 de ATK y DEF adicional.,Cards from other eras lose -1 ATK and additional DEF.,As cartas doutras eras perden -1 de ATK y DEF adicional.

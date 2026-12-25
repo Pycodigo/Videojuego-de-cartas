@@ -1,0 +1,260 @@
+[gd_scene load_steps=7 format=3 uid="uid://dqy4gsqpkgdo6"]
+
+[ext_resource type="Script" uid="uid://ceced4yy0mtp8" path="res://Scripts/MiniCards/MiniEraCards/mini_base_era_card.gd" id="1_fr8xy"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_aofoq"]
+bg_color = Color(0.259294, 0.259294, 0.259294, 1)
+corner_radius_top_left = 15
+corner_radius_top_right = 15
+corner_radius_bottom_right = 15
+corner_radius_bottom_left = 15
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fwdy7"]
+bg_color = Color(0.19, 0.19, 0.19, 0.921569)
+corner_radius_top_left = 15
+corner_radius_top_right = 15
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rvb1m"]
+bg_color = Color(0.0768358, 0.0768358, 0.0768358, 1)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_g784e"]
+bg_color = Color(0.0862745, 0.431373, 0.0117647, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fr8xy"]
+bg_color = Color(0.637319, 0.04609, 0.0214062, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[node name="MiniBaseEraCard" type="Control"]
+custom_minimum_size = Vector2(270, 300)
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = -1650.0
+offset_bottom = -780.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_fr8xy")
+
+[node name="MiniEraCard" type="Panel" parent="."]
+layout_mode = 0
+offset_right = 270.0
+offset_bottom = 300.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_aofoq")
+
+[node name="MiniCardBG" type="Panel" parent="MiniEraCard"]
+layout_mode = 0
+offset_right = 270.0
+offset_bottom = 184.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_fwdy7")
+
+[node name="EraColorBG" type="Panel" parent="MiniEraCard"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.922
+anchor_top = 0.06
+anchor_right = 0.922
+anchor_bottom = 0.06
+offset_left = -14.94
+offset_top = -15.0
+offset_right = 15.06
+offset_bottom = 15.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_rvb1m")
+
+[node name="EraTexture" type="TextureRect" parent="MiniEraCard"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 1.105
+anchor_top = 0.072
+anchor_right = 1.105
+anchor_bottom = 0.072
+offset_left = -59.35
+offset_top = -12.6
+offset_right = -40.35
+offset_bottom = 5.4
+expand_mode = 1
+
+[node name="MiniCardName" type="Label" parent="MiniEraCard"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.389
+anchor_top = 0.063
+anchor_right = 0.389
+anchor_bottom = 0.063
+offset_left = -100.03
+offset_top = -13.9
+offset_right = 108.97
+offset_bottom = 14.1
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 3
+theme_override_font_sizes/font_size = 20
+text = "Nombre carta era"
+horizontal_alignment = 1
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="DurationText" type="Label" parent="MiniEraCard"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -115.0
+offset_top = 34.0
+offset_right = 116.0
+offset_bottom = 67.0
+theme_override_font_sizes/font_size = 19
+text = "⏳ 99"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="MiniCardTexture" type="TextureRect" parent="MiniEraCard"]
+layout_mode = 0
+offset_top = 42.0
+offset_right = 270.0
+offset_bottom = 184.0
+expand_mode = 1
+
+[node name="EffectName" type="Label" parent="MiniEraCard"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.743
+anchor_right = 0.5
+anchor_bottom = 0.743
+offset_left = -127.0
+offset_top = -11.9
+offset_right = 126.0
+offset_bottom = 12.1
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 3
+theme_override_font_sizes/font_size = 17
+text = "Nombre efecto"
+horizontal_alignment = 1
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="HSeparator" type="HSeparator" parent="MiniEraCard"]
+layout_mode = 0
+offset_left = 1.0
+offset_top = 31.0
+offset_right = 269.0
+offset_bottom = 45.0
+
+[node name="HSeparator2" type="HSeparator" parent="MiniEraCard"]
+layout_mode = 0
+offset_left = 1.0
+offset_top = 177.0
+offset_right = 269.0
+offset_bottom = 191.0
+
+[node name="HSeparator3" type="HSeparator" parent="MiniEraCard"]
+layout_mode = 0
+offset_left = 1.0
+offset_top = 203.0
+offset_right = 269.0
+offset_bottom = 219.0
+
+[node name="AddBtn" type="Button" parent="MiniEraCard"]
+layout_mode = 0
+offset_left = 22.0
+offset_top = 269.0
+offset_right = 247.0
+offset_bottom = 290.0
+
+[node name="AddText" type="Label" parent="MiniEraCard/AddBtn"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -112.5
+offset_top = -9.5
+offset_right = 112.5
+offset_bottom = 10.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 14
+text = "UI_ADD_TO_DECK"
+horizontal_alignment = 1
+
+[node name="BenefitPanel" type="Panel" parent="MiniEraCard"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.033
+anchor_top = 0.8
+anchor_right = 0.43
+anchor_bottom = 0.88
+offset_left = 0.0900002
+offset_right = -0.0999985
+offset_bottom = -3.05176e-05
+theme_override_styles/panel = SubResource("StyleBoxFlat_g784e")
+
+[node name="ScrollBenefitContainer" type="ScrollContainer" parent="MiniEraCard/BenefitPanel"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.047
+anchor_right = 0.963
+anchor_bottom = 0.958
+offset_left = -0.0290003
+offset_top = 1.0
+offset_right = -0.041008
+offset_bottom = 0.00799942
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="BenefitDetailText" type="RichTextLabel" parent="MiniEraCard/BenefitPanel/ScrollBenefitContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/normal_font_size = 10
+text = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum"
+fit_content = true
+
+[node name="PenalizationPanel" type="Panel" parent="MiniEraCard"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.537
+anchor_top = 0.8
+anchor_right = 0.933
+anchor_bottom = 0.88
+offset_left = 0.00999451
+offset_right = 0.0899963
+offset_bottom = -3.05176e-05
+theme_override_styles/panel = SubResource("StyleBoxFlat_fr8xy")
+
+[node name="ScrollBenefitContainer" type="ScrollContainer" parent="MiniEraCard/PenalizationPanel"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.047
+anchor_right = 0.953
+anchor_bottom = 0.917
+offset_left = -0.0290003
+offset_top = 1.0
+offset_right = 0.0289917
+offset_bottom = -0.00800133
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PenalizationDetailText" type="RichTextLabel" parent="MiniEraCard/PenalizationPanel/ScrollBenefitContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/normal_font_size = 10
+text = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum"
+fit_content = true
+
+[connection signal="pressed" from="MiniEraCard/AddBtn" to="." method="_on_add_btn_pressed"]

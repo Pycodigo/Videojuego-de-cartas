@@ -1,0 +1,636 @@
+[gd_scene load_steps=17 format=3 uid="uid://bdgn8pdlqvb0d"]
+
+[ext_resource type="Script" uid="uid://d0jg7s48u6hsg" path="res://Scripts/EraCards/base_era_card.gd" id="1_f50rr"]
+[ext_resource type="Texture2D" uid="uid://biubui14akjqu" path="res://Images/Polígono.png" id="2_h3ub7"]
+[ext_resource type="Texture2D" uid="uid://et0w46kr38v7" path="res://Images/Hexágono.png" id="3_nq8ug"]
+[ext_resource type="Texture2D" uid="uid://dan6hxfxj5p4l" path="res://Images/reloj de arena.png" id="4_t0sf5"]
+[ext_resource type="Texture2D" uid="uid://b3pwm8pt3l2ge" path="res://Images/Borde stats zoom.png" id="5_vojbs"]
+[ext_resource type="Texture2D" uid="uid://dya1dyuvlsp1w" path="res://Images/Test/Carta reversa.png" id="6_h3ub7"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_nk08q"]
+bg_color = Color(0, 0, 0, 1)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_x8b6o"]
+bg_color = Color(0.0823529, 0.0823529, 0.0823529, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_h3ub7"]
+bg_color = Color(1, 1, 1, 1)
+border_width_left = 5
+border_width_top = 5
+border_width_right = 5
+border_width_bottom = 5
+border_color = Color(0.169245, 0.169245, 0.169245, 1)
+corner_radius_top_left = 50
+corner_radius_top_right = 50
+corner_radius_bottom_right = 50
+corner_radius_bottom_left = 50
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_o2iun"]
+bg_color = Color(0.385597, 0.0335806, 0.0335289, 1)
+corner_radius_top_left = 50
+corner_radius_top_right = 50
+corner_radius_bottom_right = 50
+corner_radius_bottom_left = 50
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sj5dg"]
+bg_color = Color(0.481789, 0.48179, 0.481789, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_m81n8"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_de8rg"]
+bg_color = Color(0.0862745, 0.431373, 0.0117647, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_f50rr"]
+bg_color = Color(0.637319, 0.04609, 0.0214062, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ld8ib"]
+bg_color = Color(0.0807833, 0.0807833, 0.0807833, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_nq8ug"]
+bg_color = Color(0, 0, 0, 1)
+
+[node name="BaseEraCard" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = -849.0
+offset_bottom = -678.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(150, 400)
+script = ExtResource("1_f50rr")
+
+[node name="EraCard" type="Panel" parent="."]
+texture_filter = 1
+layout_mode = 0
+offset_right = 300.0
+offset_bottom = 400.0
+pivot_offset = Vector2(150, 400)
+mouse_filter = 1
+
+[node name="ECBg" type="ColorRect" parent="EraCard"]
+layout_mode = 0
+offset_right = 300.0
+offset_bottom = 400.0
+color = Color(0.360784, 0.360784, 0.360784, 1)
+
+[node name="NameTexture" type="TextureRect" parent="EraCard"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.393
+anchor_top = 0.101
+anchor_right = 0.393
+anchor_bottom = 0.101
+offset_left = -90.9
+offset_top = -21.4
+offset_right = 91.1
+offset_bottom = 21.6
+texture = ExtResource("2_h3ub7")
+expand_mode = 1
+
+[node name="EraBorderTexture" type="TextureRect" parent="EraCard"]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.627
+anchor_top = 0.17
+anchor_right = 0.627
+anchor_bottom = 0.17
+offset_left = -19.1
+offset_top = -17.0
+offset_right = 18.9
+offset_bottom = 17.0
+texture = ExtResource("3_nq8ug")
+expand_mode = 1
+
+[node name="EraTexture" type="TextureRect" parent="EraCard"]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.627
+anchor_top = 0.17
+anchor_right = 0.627
+anchor_bottom = 0.17
+offset_left = -19.1
+offset_top = -17.0
+offset_right = 18.9
+offset_bottom = 17.0
+expand_mode = 1
+
+[node name="CardTexture" type="TextureRect" parent="EraCard"]
+layout_mode = 0
+offset_top = 104.0
+offset_right = 300.0
+offset_bottom = 330.0
+expand_mode = 1
+
+[node name="EffectPanel" type="Panel" parent="EraCard"]
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 0.827
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 0.199982
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_nk08q")
+
+[node name="NameText" type="Label" parent="EraCard"]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.097
+anchor_top = 0.065
+anchor_right = 0.69
+anchor_bottom = 0.14
+offset_left = -0.100012
+offset_right = -4.57764e-05
+theme_override_font_sizes/font_size = 20
+text = "Nombre carta"
+horizontal_alignment = 1
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="EffectText" type="Label" parent="EraCard"]
+texture_filter = 1
+layout_mode = 0
+offset_left = 1.0
+offset_top = 353.0
+offset_right = 299.0
+offset_bottom = 381.0
+theme_override_font_sizes/font_size = 20
+text = "Nombre efecto"
+horizontal_alignment = 1
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="PlusBtn" type="Button" parent="EraCard"]
+layout_mode = 0
+offset_left = 4.0
+offset_top = 150.0
+offset_right = 150.0
+offset_bottom = 200.0
+theme_override_font_sizes/font_size = 30
+text = "+"
+
+[node name="CancelBtn" type="Button" parent="EraCard"]
+layout_mode = 0
+offset_left = 150.0
+offset_top = 150.0
+offset_right = 296.0
+offset_bottom = 200.0
+theme_override_colors/font_color = Color(0.637963, 0.0472057, 0.155284, 1)
+theme_override_font_sizes/font_size = 30
+text = "X"
+
+[node name="Panel" type="Panel" parent="EraCard"]
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 0.012
+offset_bottom = 0.2
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_x8b6o")
+
+[node name="Panel2" type="Panel" parent="EraCard"]
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 0.987
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 0.199982
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_x8b6o")
+
+[node name="Panel3" type="Panel" parent="EraCard"]
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 0.017
+anchor_bottom = 1.0
+offset_right = -0.1
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_x8b6o")
+
+[node name="Panel4" type="Panel" parent="EraCard"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.983
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0999756
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_x8b6o")
+
+[node name="DurationPanel" type="Panel" parent="EraCard"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.733
+anchor_right = 1.0
+anchor_bottom = 0.2
+offset_left = 0.0999908
+theme_override_styles/panel = SubResource("StyleBoxFlat_h3ub7")
+
+[node name="DurationText" type="Label" parent="EraCard/DurationPanel"]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.237
+anchor_top = 0.337
+anchor_right = 0.762
+anchor_bottom = 0.95
+offset_left = 0.039999
+offset_top = 0.039999
+offset_right = 0.0399971
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 35
+text = "99"
+horizontal_alignment = 1
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="HourglassTexture" type="TextureRect" parent="EraCard/DurationPanel"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.237
+anchor_right = 0.5
+anchor_bottom = 0.237
+offset_left = -10.0
+offset_top = -12.96
+offset_right = 9.0
+offset_bottom = 13.04
+texture = ExtResource("4_t0sf5")
+expand_mode = 1
+
+[node name="EffectZoomBorderTexture" type="TextureRect" parent="EraCard"]
+layout_mode = 0
+offset_left = 47.0
+offset_top = 294.0
+offset_right = 257.0
+offset_bottom = 328.0
+texture = ExtResource("5_vojbs")
+expand_mode = 1
+
+[node name="EffectZoomText" type="Label" parent="EraCard/EffectZoomBorderTexture"]
+layout_mode = 2
+anchor_left = 0.507
+anchor_top = 0.5
+anchor_right = 0.507
+anchor_bottom = 0.5
+offset_left = -98.47
+offset_top = -14.0
+offset_right = 94.53
+offset_bottom = 14.0
+theme_override_font_sizes/font_size = 18
+text = "Nombre efecto"
+horizontal_alignment = 1
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="NameZoomBorderTexture" type="TextureRect" parent="EraCard"]
+layout_mode = 0
+offset_left = 48.0
+offset_top = 249.0
+offset_right = 258.0
+offset_bottom = 283.0
+texture = ExtResource("5_vojbs")
+expand_mode = 1
+
+[node name="NameZoomText" type="Label" parent="EraCard/NameZoomBorderTexture"]
+layout_mode = 2
+anchor_left = 0.507
+anchor_top = 0.5
+anchor_right = 0.507
+anchor_bottom = 0.5
+offset_left = -98.47
+offset_top = -14.0
+offset_right = 94.53
+offset_bottom = 14.0
+theme_override_font_sizes/font_size = 18
+text = "Nombre carta"
+horizontal_alignment = 1
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="Cover" type="TextureRect" parent="EraCard"]
+visible = false
+layout_mode = 0
+offset_right = 300.0
+offset_bottom = 400.0
+texture = ExtResource("6_h3ub7")
+expand_mode = 1
+
+[node name="Details" type="Panel" parent="."]
+layout_mode = 0
+offset_left = 352.0
+offset_right = 1064.0
+offset_bottom = 400.0
+
+[node name="DetailBG" type="ColorRect" parent="Details"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.125911, 0.125911, 0.125911, 1)
+
+[node name="DurationDetailPanel" type="Panel" parent="Details"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.101
+anchor_top = 0.137
+anchor_right = 0.895
+anchor_bottom = 0.305
+offset_left = 0.0879974
+offset_top = 0.199997
+offset_right = -0.240051
+theme_override_styles/panel = SubResource("StyleBoxFlat_o2iun")
+
+[node name="HourglassDetailTexture" type="TextureRect" parent="Details/DurationDetailPanel"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.06
+anchor_top = 0.029
+anchor_right = 0.129
+anchor_bottom = 0.5
+offset_left = 0.0999985
+offset_top = 2.057
+offset_right = 0.114998
+offset_bottom = 9.5
+texture = ExtResource("4_t0sf5")
+expand_mode = 1
+
+[node name="DurationDetailText" type="Label" parent="Details/DurationDetailPanel"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.306
+anchor_top = 0.029
+anchor_right = 0.953
+anchor_bottom = 0.433
+offset_left = 0.110001
+offset_top = 1.057
+offset_right = -0.0480957
+offset_bottom = -0.0109997
+theme_override_font_sizes/font_size = 18
+text = "DURATION_TURNS_DETAIL"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="DurationNumDetail" type="Label" parent="Details/DurationDetailPanel"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.44
+anchor_right = 0.5
+anchor_bottom = 0.44
+offset_left = -46.5
+offset_top = -24.48
+offset_right = 47.5
+offset_bottom = 24.52
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 3
+theme_override_font_sizes/font_size = 35
+text = "99/99"
+horizontal_alignment = 1
+
+[node name="BaseText" type="Label" parent="Details/DurationDetailPanel"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.003
+anchor_top = 0.657
+anchor_right = 0.49
+anchor_bottom = 1.0
+offset_left = 0.058
+offset_top = 0.00999832
+offset_right = 0.139999
+theme_override_font_sizes/font_size = 17
+text = "BASE_DETAIL_TEXT"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="DurationBaseNumDetail" type="Label" parent="Details/DurationDetailPanel"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.556
+anchor_top = 0.829
+anchor_right = 0.556
+anchor_bottom = 0.829
+offset_left = -10.584
+offset_top = -13.03
+offset_right = 10.416
+offset_bottom = 12.97
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 3
+theme_override_font_sizes/font_size = 18
+text = "99"
+vertical_alignment = 1
+
+[node name="NameDetail" type="Label" parent="Details"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = -0.005618
+anchor_top = 0.03
+anchor_right = 0.268258
+anchor_bottom = 0.135
+offset_left = 13.0
+offset_top = -3.0
+offset_right = 175.0
+offset_bottom = -3.0
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 3
+theme_override_font_sizes/font_size = 30
+text = "Nombre"
+
+[node name="EraDetailText" type="Label" parent="Details"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.898876
+anchor_top = 0.05
+anchor_right = 0.955056
+anchor_bottom = 0.12
+offset_left = -200.0
+offset_top = -10.0
+offset_right = -4.99988
+offset_bottom = -10.0
+theme_override_font_sizes/font_size = 20
+text = "Era"
+horizontal_alignment = 2
+
+[node name="EffectDetailPanel" type="Panel" parent="Details"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.001
+anchor_top = 0.322
+anchor_right = 1.0
+anchor_bottom = 0.455
+offset_left = -0.712
+offset_top = 0.199982
+theme_override_styles/panel = SubResource("StyleBoxFlat_sj5dg")
+
+[node name="EffectBorderPanel" type="Panel" parent="Details/EffectDetailPanel"]
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 0.094
+offset_bottom = 0.0179996
+grow_horizontal = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_m81n8")
+
+[node name="EffectBorderPanel2" type="Panel" parent="Details/EffectDetailPanel"]
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 0.906
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -0.0180016
+grow_horizontal = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_m81n8")
+
+[node name="EffectNameDetailText" type="Label" parent="Details/EffectDetailPanel"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.007
+anchor_top = 0.094
+anchor_right = 0.994
+anchor_bottom = 0.887
+offset_left = 0.0159998
+offset_top = 0.0179982
+offset_right = 0.271973
+offset_bottom = -0.011013
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 3
+theme_override_font_sizes/font_size = 30
+text = "Nombre efecto"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="EffectDetailText" type="Label" parent="Details/EffectDetailPanel"]
+layout_mode = 2
+anchor_left = 0.014
+anchor_top = 0.094
+anchor_right = 0.515
+anchor_bottom = 0.623
+offset_left = 0.0319996
+offset_top = 0.018033
+offset_right = 0.319977
+offset_bottom = -0.0189514
+theme_override_font_sizes/font_size = 20
+text = "EFFECT_NAME_DETAIL"
+
+[node name="BenefitPanel" type="Panel" parent="Details"]
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 0.455
+anchor_right = 1.0
+anchor_bottom = 0.705
+offset_bottom = 1.99997
+theme_override_styles/panel = SubResource("StyleBoxFlat_de8rg")
+
+[node name="ScrollBenefitContainer" type="ScrollContainer" parent="Details/BenefitPanel"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.007
+anchor_right = 0.994
+anchor_bottom = 1.0
+offset_left = 0.0159998
+offset_right = 0.271973
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="BenefitDetailText" type="RichTextLabel" parent="Details/BenefitPanel/ScrollBenefitContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/normal_font_size = 20
+text = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum"
+fit_content = true
+
+[node name="PenalizationPanel" type="Panel" parent="Details"]
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 0.737
+anchor_right = 1.0
+anchor_bottom = 0.987
+offset_top = -1.80002
+offset_bottom = 0.199982
+theme_override_styles/panel = SubResource("StyleBoxFlat_f50rr")
+
+[node name="ScrollBenefitContainer" type="ScrollContainer" parent="Details/PenalizationPanel"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.007
+anchor_right = 0.994
+anchor_bottom = 1.0
+offset_left = 0.0159998
+offset_right = 0.271973
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PenalizationDetailText" type="RichTextLabel" parent="Details/PenalizationPanel/ScrollBenefitContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/normal_font_size = 20
+text = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum"
+fit_content = true
+
+[node name="Panel" type="Panel" parent="Details"]
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 0.012
+offset_bottom = 0.2
+theme_override_styles/panel = SubResource("StyleBoxFlat_ld8ib")
+
+[node name="Panel2" type="Panel" parent="Details"]
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 0.994
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -2.60001
+theme_override_styles/panel = SubResource("StyleBoxFlat_ld8ib")
+
+[node name="Panel3" type="Panel" parent="Details"]
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 0.002
+anchor_right = 0.007
+anchor_bottom = 1.0
+offset_top = -0.8
+offset_right = 0.0159998
+theme_override_styles/panel = SubResource("StyleBoxFlat_ld8ib")
+
+[node name="Panel4" type="Panel" parent="Details"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.993
+anchor_top = 0.002
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -0.0159912
+offset_top = -0.8
+theme_override_styles/panel = SubResource("StyleBoxFlat_ld8ib")
+
+[node name="Panel5" type="Panel" parent="Details"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.007
+anchor_top = 0.712
+anchor_right = 0.993
+anchor_bottom = 0.732
+offset_left = 0.0159998
+offset_top = 0.199982
+offset_right = -0.0159912
+offset_bottom = 0.199982
+theme_override_styles/panel = SubResource("StyleBoxFlat_nq8ug")
+
+[connection signal="pressed" from="EraCard/PlusBtn" to="." method="_on_plus_btn_pressed"]
+[connection signal="pressed" from="EraCard/CancelBtn" to="." method="_on_cancel_btn_pressed"]

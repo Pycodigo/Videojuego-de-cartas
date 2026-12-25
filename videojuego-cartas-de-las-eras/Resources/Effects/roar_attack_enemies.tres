@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="CardEffect" load_steps=2 format=3 uid="uid://dax667ih4hcwa"]
+
+[ext_resource type="Script" uid="uid://vpdx12ed0j1u" path="res://Scripts/card_effect.gd" id="1_aepms"]
+
+[resource]
+script = ExtResource("1_aepms")
+effect_type = 1
+target_type = 2
+target_count = 0
+value = -1
+era_benefit = 1
+era_penalize = 1
+metadata/_custom_type_script = "uid://vpdx12ed0j1u"

@@ -4,7 +4,7 @@
 [ext_resource type="Script" uid="uid://b0sxld10qj0ax" path="res://Scripts/MiniCards/Future/mini_combat_drone.gd" id="2_870j2"]
 [ext_resource type="Texture2D" uid="uid://be73lnisu6lcv" path="res://Images/EraIcons/Simbolo Futuro.png" id="2_rkbnm"]
 
-[node name="MiniBaseCard" instance=ExtResource("1_2g1ej")]
+[node name="MiniCombatDrone" instance=ExtResource("1_2g1ej")]
 script = ExtResource("2_870j2")
 
 [node name="EraTexture" parent="MiniBasicCard" index="2"]

@@ -59,6 +59,11 @@ var current_actions: int
 
 var stats_show: bool = false
 
+# Comprobar si se jugó una carta de era en el turno del respectivo jugador.
+var era_card_played_this_turn: bool = true
+# Guardar la carta de era activa.
+var active_era_card = null
+
 
 func _ready() -> void:
 	# Decir el turno actual.
@@ -413,6 +418,13 @@ func _AI_place_card_in_slot(ai_best_card) -> bool:
 			
 			organize_hand_AI()
 			await _AI_setup_cards(ai_best_card, slot)
+			if active_era_card != null:
+				for effect in active_era_card.card_effects:
+					await active_era_card.effect_manager._apply_effect_to_card(
+						effect,
+						ai_best_card,
+						active_era_card.era_name
+					)
 			return true
 		print("Padre de la carta: ", ai_best_card.get_parent().name)
 		print("Rotación inicial: ", ai_best_card.rotation_degrees)
@@ -555,11 +567,13 @@ func AI_evaluate_action() -> void:
 				ai_card.action_clicked = 2
 				await ai_card._activate_action()
 				
-				# Usamos la defensa base (con animaciones).
-				while ai_card.def_used < ai_card.base_defense:
-					ai_card.def_used += 1
-					
-					# Actualizar lo visual.
+				ai_card.temporary_def = maxi(0, ai_card.base_defense + ai_card.def_changed)
+				var target_defense = maxi(0, ai_card.def_used + ai_card.temporary_def)
+				while ai_card.def_used != target_defense:
+					if ai_card.def_used < target_defense:
+						ai_card.def_used += 1
+					else:
+						ai_card.def_used -= 1
 					ai_card.defense_text.text = str(ai_card.def_used)
 					ai_card.defense_zoom_text.text = str(ai_card.def_used)
 					ai_card.def_num_detail.text = str(ai_card.def_used)
@@ -580,11 +594,13 @@ func AI_evaluate_action() -> void:
 				ai_card.action_clicked = 2
 				await ai_card._activate_action()
 				
-				# Usamos la defensa base (con animaciones).
-				while ai_card.def_used < ai_card.base_defense:
-					ai_card.def_used += 1
-					
-					# Actualizar lo visual.
+				ai_card.temporary_def = maxi(0, ai_card.base_defense + ai_card.def_changed)
+				var target_defense = maxi(0, ai_card.def_used + ai_card.temporary_def)
+				while ai_card.def_used != target_defense:
+					if ai_card.def_used < target_defense:
+						ai_card.def_used += 1
+					else:
+						ai_card.def_used -= 1
 					ai_card.defense_text.text = str(ai_card.def_used)
 					ai_card.defense_zoom_text.text = str(ai_card.def_used)
 					ai_card.def_num_detail.text = str(ai_card.def_used)
@@ -646,16 +662,17 @@ func _pass_turn() -> void:
 				has_cards = true
 				var card = slot.current_card
 				
-				card._deactivate_actions()
+				await card._deactivate_actions()
 				card.action_clicked = 0
 				card.card_action_clicked = false
-				card.def_used = 0
+				card.def_used = maxi(0, card.def_used - card.temporary_def)
+				card.temporary_def = 0
 				
 				# Actualizar lo visual.
 				card.defense_text.text = str(card.def_used)
 				card.defense_zoom_text.text = str(card.def_used)
 				card.def_num_detail.text = str(card.def_used)
-				card.defense_zoom_text.add_theme_color_override("font_color", Color.WHITE)
+				card.defense_zoom_text.add_theme_color_override("font_color", Color.BLUE if card.def_changed != 0 else Color.WHITE)
 	
 	else:
 		# Acaba de terminar el jugador.
@@ -671,13 +688,14 @@ func _pass_turn() -> void:
 				await card._deactivate_actions()
 				card.action_clicked = 0
 				card.card_action_clicked = false
-				card.def_used = 0
+				card.def_used = maxi(0, card.def_used - card.temporary_def)
+				card.temporary_def = 0
 				
 				# Actualizar lo visual.
 				card.defense_text.text = str(card.def_used)
 				card.defense_zoom_text.text = str(card.def_used)
 				card.def_num_detail.text = str(card.def_used)
-				card.defense_zoom_text.add_theme_color_override("font_color", Color.WHITE)
+				card.defense_zoom_text.add_theme_color_override("font_color", Color.BLUE if card.def_changed != 0 else Color.WHITE)
 	
 	
 	# Esperar a que termine la animación de todas las cartas.
@@ -745,11 +763,31 @@ func _draw_per_turn() -> void:
 				player_energy_bar.spend_energy(-5)
 
 func _on_finish_turn_btn_pressed() -> void:
+	if active_era_card != null:
+		active_era_card.turns_left -= 1
+		active_era_card.turns_text.text = str(active_era_card.turns_left)
+		active_era_card.turns_num_detail.text = str(
+			active_era_card.turns_left, "/", active_era_card.max_turns
+		)
+
+		if active_era_card.turns_left <= 0:
+			for effect in active_era_card.card_effects:
+				active_era_card.effect_manager._revert_effects(
+					effect,
+					player_slots,
+					ai_slots,
+					active_era_card.era_name
+				)
+			active_era_card.queue_free()
+			active_era_card = null
+	
 	if turn_cnt == 0 and player_slots_have_cards():
 		await _AI_reveal_cards()
 		await _pass_turn()
 	else:
 		await _pass_turn()
+	
+	era_card_played_this_turn = false
 
 # Hacer animaciones de volteo.
 func _AI_setup_cards(card, slot) -> void:

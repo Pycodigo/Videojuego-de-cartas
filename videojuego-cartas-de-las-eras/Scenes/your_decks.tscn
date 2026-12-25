@@ -66,7 +66,10 @@ offset_bottom = 443.32
 
 [node name="DeckContainer" type="GridContainer" parent="ScrollContainer"]
 layout_mode = 2
-theme_override_constants/h_separation = 500
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/h_separation = 50
+theme_override_constants/v_separation = 30
 columns = 4
 
 [node name="BackBtn" type="Button" parent="."]

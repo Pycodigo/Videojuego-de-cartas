@@ -38,7 +38,7 @@ enabled=PackedStringArray()
 
 [internationalization]
 
-locale/translations=PackedStringArray("res://Translations/cards.es.translation", "res://Translations/cards.en.translation", "res://Translations/cards.gl.translation", "res://Translations/ui.en.translation", "res://Translations/ui.es.translation", "res://Translations/ui.gl.translation")
+locale/translations=PackedStringArray("res://Translations/cards.es.translation", "res://Translations/cards.en.translation", "res://Translations/cards.gl.translation", "res://Translations/ui.en.translation", "res://Translations/ui.es.translation", "res://Translations/ui.gl.translation", "res://Translations/mini_cards.en.translation", "res://Translations/mini_cards.es.translation", "res://Translations/mini_cards.gl.translation")
 locale/fallback="es"
 
 [plugins]

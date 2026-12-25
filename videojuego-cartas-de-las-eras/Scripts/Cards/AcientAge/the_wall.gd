@@ -2,7 +2,7 @@ extends "res://Scripts/Cards/base_card.gd"
 
 func _ready() -> void:
 	card_name = "CARD_THE_WALL_NAME"
-	era_name = "CARD_ACIENT_ERA"
+	era_name = "CARD_ANCIENT_ERA"
 	ability = {
 		"name": "CARD_THE_WALL_ABILITY",
 		"state": "CARD_ABILITY_ACTIVE_TYPE",

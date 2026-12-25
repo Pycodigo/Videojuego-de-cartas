@@ -5,7 +5,8 @@ signal card_placed(card)
 # Saber si el slot recibe cartas del jugador o IA.
 enum SlotOwner {
 	PLAYER,
-	AI
+	AI,
+	NONE
 }
 # Tipos de cartas que van en algunos slots.
 enum SlotType {
@@ -33,11 +34,12 @@ func try_place_card(card) -> bool:
 		if not card.go_discard:
 			return false
 		
-		# Comprobar propietario.
-		if card.is_in_ai and slot_owner != SlotOwner.AI:
-			return false
-		if not card.is_in_ai and slot_owner != SlotOwner.PLAYER:
-			return false
+		if not card.is_era_type:
+			# Comprobar propietario.
+			if card.is_in_ai and slot_owner != SlotOwner.AI:
+				return false
+			if not card.is_in_ai and slot_owner != SlotOwner.PLAYER:
+				return false
 		
 		discarded_cards.append(card)
 		card.z_index = discarded_cards.size()
@@ -58,11 +60,12 @@ func try_place_card(card) -> bool:
 		if slot_type != SlotType.BASIC:
 			return false
 	
-	# Comprobar propietario.
-	if card.is_in_ai and slot_owner != SlotOwner.AI:
-		return false
-	if not card.is_in_ai and slot_owner != SlotOwner.PLAYER:
-		return false
+	if not card.is_era_type:
+		# Comprobar propietario.
+		if card.is_in_ai and slot_owner != SlotOwner.AI:
+			return false
+		if not card.is_in_ai and slot_owner != SlotOwner.PLAYER:
+			return false
 	
 	occupied = true
 	current_card = card
@@ -83,4 +86,8 @@ func remove_card() -> void:
 
 func contains_point(point: Vector2) -> bool:
 	# Área de la colisión para las cartas.
-	return get_global_rect().has_point(point)
+	var local_point = get_global_transform().affine_inverse() * point
+	print("Ratón local: ", local_point)
+	print("Tamaño del slot: ", size)
+
+	return Rect2(Vector2.ZERO, size).has_point(local_point)

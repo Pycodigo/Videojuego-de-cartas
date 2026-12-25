@@ -4,7 +4,7 @@
 [ext_resource type="Script" uid="uid://cnmcd4xgd5qlk" path="res://Scripts/MiniCards/Prehistory/mini_reckless_hunter.gd" id="2_34thu"]
 [ext_resource type="Texture2D" uid="uid://7rsom41h63x6" path="res://Images/EraIcons/Simbolo Prehistoria.png" id="2_o38mg"]
 
-[node name="MiniBaseCard" instance=ExtResource("1_21bk1")]
+[node name="MiniRecklessHunter" instance=ExtResource("1_21bk1")]
 script = ExtResource("2_34thu")
 
 [node name="EraTexture" parent="MiniBasicCard" index="2"]

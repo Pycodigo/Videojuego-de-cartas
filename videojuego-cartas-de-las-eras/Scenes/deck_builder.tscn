@@ -1,12 +1,10 @@
-[gd_scene load_steps=15 format=3 uid="uid://c50kma1r2bivt"]
+[gd_scene load_steps=13 format=3 uid="uid://c50kma1r2bivt"]
 
 [ext_resource type="Script" uid="uid://cujvsx6bnmhj8" path="res://Scripts/deck_builder.gd" id="1_muq8c"]
 [ext_resource type="Texture2D" uid="uid://c6cqntc4n5aj6" path="res://Images/Fondo editor 1.png" id="2_cqfg8"]
 [ext_resource type="Texture2D" uid="uid://cof0taepfw88" path="res://Images/Fondo editor 2.png" id="3_flrao"]
 [ext_resource type="Texture2D" uid="uid://dmyr8prvkcfj5" path="res://Images/Test/Info.png" id="4_w2dep"]
 [ext_resource type="Texture2D" uid="uid://bgb014lbv4p2p" path="res://Images/Test/volver.png" id="5_wcor1"]
-[ext_resource type="PackedScene" uid="uid://d25hk6bf843gx" path="res://Scenes/MiniCards/Prehistory/mini_reckless_hunter.tscn" id="6_cp21t"]
-[ext_resource type="PackedScene" uid="uid://csqf71lqpiq12" path="res://Scenes/MiniCards/Future/mini_combat_drone.tscn" id="7_ohrxf"]
 [ext_resource type="PackedScene" uid="uid://b0ex2dmq4qxlc" path="res://Scenes/quick_menu.tscn" id="8_cqfg8"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_8gw8v"]
@@ -92,70 +90,70 @@ grow_vertical = 2
 script = ExtResource("1_muq8c")
 
 [node name="TopBarBG" type="TextureRect" parent="."]
-layout_mode = 0
-offset_left = 1.0
-offset_right = 1784.0
-offset_bottom = 112.0
+layout_mode = 2
+offset_top = 3.0
+offset_right = 1797.0
+offset_bottom = 122.0
 texture = ExtResource("2_cqfg8")
 expand_mode = 1
-
-[node name="HSeparator" type="HSeparator" parent="."]
-layout_mode = 0
-offset_left = 1.0
-offset_top = 102.0
-offset_right = 1919.0
-offset_bottom = 123.0
 
 [node name="MainBarBG" type="TextureRect" parent="."]
 layout_mode = 0
 offset_left = 1.0
-offset_top = 113.0
-offset_right = 1783.0
+offset_top = 121.0
+offset_right = 1843.0
 offset_bottom = 1084.0
 texture = ExtResource("3_flrao")
 expand_mode = 1
 
-[node name="TopBar" type="HBoxContainer" parent="."]
-layout_mode = 0
-offset_left = 14.0
-offset_right = 1756.0
-offset_bottom = 108.0
-theme_override_constants/separation = 100
+[node name="Main" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = -126.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="TopBar" type="HBoxContainer" parent="Main"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 63
 alignment = 1
 
-[node name="HBoxContainer" type="HBoxContainer" parent="TopBar"]
+[node name="HBoxContainer" type="HBoxContainer" parent="Main/TopBar"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 50
 
-[node name="DeckLabel" type="Label" parent="TopBar/HBoxContainer"]
+[node name="DeckLabel" type="Label" parent="Main/TopBar/HBoxContainer"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 30
 text = "UI_DECK"
 
-[node name="DeckNameInput" type="LineEdit" parent="TopBar/HBoxContainer"]
+[node name="DeckNameInput" type="LineEdit" parent="Main/TopBar/HBoxContainer"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 35
 placeholder_text = "UI_DECK_NAME"
 
-[node name="BtnDelete" type="Button" parent="TopBar"]
+[node name="BtnDelete" type="Button" parent="Main/TopBar"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 40
 text = "UI_DELETE"
 
-[node name="BtnFinish" type="Button" parent="TopBar"]
+[node name="BtnFinish" type="Button" parent="Main/TopBar"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 40
 text = "UI_FINISH"
 
-[node name="BtnDraft" type="Button" parent="TopBar"]
+[node name="BtnDraft" type="Button" parent="Main/TopBar"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 40
 text = "UI_DRAFT"
 alignment = 0
 
-[node name="BtnInfo" type="Button" parent="TopBar"]
+[node name="BtnInfo" type="Button" parent="Main/TopBar"]
 custom_minimum_size = Vector2(60, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 40
@@ -163,7 +161,7 @@ icon = ExtResource("4_w2dep")
 icon_alignment = 1
 expand_icon = true
 
-[node name="BtnBack" type="Button" parent="TopBar"]
+[node name="BtnBack" type="Button" parent="Main/TopBar"]
 custom_minimum_size = Vector2(60, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 40
@@ -171,62 +169,60 @@ icon = ExtResource("5_wcor1")
 icon_alignment = 1
 expand_icon = true
 
-[node name="VSeparator" type="VSeparator" parent="."]
-layout_mode = 0
-offset_left = 954.0
-offset_top = 113.0
-offset_right = 1061.0
-offset_bottom = 1084.0
+[node name="HSeparator" type="HSeparator" parent="Main"]
+layout_mode = 2
 
-[node name="ColectionBar" type="VBoxContainer" parent="."]
+[node name="MainContent" type="HBoxContainer" parent="Main"]
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 8.0
+
+[node name="ColectionBar" type="VBoxContainer" parent="Main/MainContent"]
 clip_contents = true
 layout_mode = 2
-offset_left = 1.0
-offset_top = 114.0
-offset_right = 999.0
-offset_bottom = 1082.0
 size_flags_horizontal = 3
+size_flags_stretch_ratio = 3.0
 theme_override_constants/separation = 30
 
-[node name="HeaderColection" type="HBoxContainer" parent="ColectionBar"]
+[node name="HeaderColection" type="HBoxContainer" parent="Main/MainContent/ColectionBar"]
 layout_mode = 2
 theme_override_constants/separation = 740
 
-[node name="TitleColection" type="Label" parent="ColectionBar/HeaderColection"]
+[node name="TitleColection" type="Label" parent="Main/MainContent/ColectionBar/HeaderColection"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 35
 text = "UI_COLECTION"
 
-[node name="CountColection" type="Label" parent="ColectionBar/HeaderColection"]
+[node name="CountColection" type="Label" parent="Main/MainContent/ColectionBar/HeaderColection"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 30
 text = "999"
 horizontal_alignment = 2
 
-[node name="HSeparator4" type="HSeparator" parent="ColectionBar"]
+[node name="HSeparator4" type="HSeparator" parent="Main/MainContent/ColectionBar"]
 layout_mode = 2
 theme_override_constants/separation = 15
 
-[node name="LineEdit" type="LineEdit" parent="ColectionBar"]
+[node name="LineEdit" type="LineEdit" parent="Main/MainContent/ColectionBar"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 35
 placeholder_text = "UI_SEARCH_CARD"
 
-[node name="TagFilter" type="FlowContainer" parent="ColectionBar"]
+[node name="TagFilter" type="FlowContainer" parent="Main/MainContent/ColectionBar"]
 layout_mode = 2
 
-[node name="HSeparator3" type="HSeparator" parent="ColectionBar"]
+[node name="HSeparator3" type="HSeparator" parent="Main/MainContent/ColectionBar"]
 layout_mode = 2
 
-[node name="Filter" type="VBoxContainer" parent="ColectionBar"]
+[node name="Filter" type="VBoxContainer" parent="Main/MainContent/ColectionBar"]
 layout_mode = 2
 theme_override_constants/separation = 25
 
-[node name="ButtonFilters" type="HBoxContainer" parent="ColectionBar/Filter"]
+[node name="ButtonFilters" type="HBoxContainer" parent="Main/MainContent/ColectionBar/Filter"]
 layout_mode = 2
 theme_override_constants/separation = 50
 
-[node name="CardTypeOption" type="OptionButton" parent="ColectionBar/Filter/ButtonFilters"]
+[node name="CardTypeOption" type="OptionButton" parent="Main/MainContent/ColectionBar/Filter/ButtonFilters"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 30
@@ -235,7 +231,7 @@ theme_override_styles/hover = SubResource("StyleBoxFlat_g6ur6")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_txkiy")
 theme_override_styles/normal = SubResource("StyleBoxFlat_pcjk0")
 
-[node name="EraOption" type="OptionButton" parent="ColectionBar/Filter/ButtonFilters"]
+[node name="EraOption" type="OptionButton" parent="Main/MainContent/ColectionBar/Filter/ButtonFilters"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 30
@@ -244,7 +240,7 @@ theme_override_styles/hover = SubResource("StyleBoxFlat_g6ur6")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_txkiy")
 theme_override_styles/normal = SubResource("StyleBoxFlat_pcjk0")
 
-[node name="AbilityTypeOption" type="OptionButton" parent="ColectionBar/Filter/ButtonFilters"]
+[node name="AbilityTypeOption" type="OptionButton" parent="Main/MainContent/ColectionBar/Filter/ButtonFilters"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 30
@@ -253,61 +249,49 @@ theme_override_styles/hover = SubResource("StyleBoxFlat_g6ur6")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_txkiy")
 theme_override_styles/normal = SubResource("StyleBoxFlat_pcjk0")
 
-[node name="HSeparator5" type="HSeparator" parent="ColectionBar"]
+[node name="HSeparator5" type="HSeparator" parent="Main/MainContent/ColectionBar"]
 layout_mode = 2
 
-[node name="ScrollContainer" type="ScrollContainer" parent="ColectionBar"]
+[node name="ScrollContainer" type="ScrollContainer" parent="Main/MainContent/ColectionBar"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
-[node name="GridContainer" type="GridContainer" parent="ColectionBar/ScrollContainer"]
+[node name="GridContainer" type="GridContainer" parent="Main/MainContent/ColectionBar/ScrollContainer"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/h_separation = 70
 theme_override_constants/v_separation = 20
 columns = 3
 
-[node name="MiniBaseCard" parent="ColectionBar/ScrollContainer/GridContainer" instance=ExtResource("6_cp21t")]
+[node name="VSeparator" type="VSeparator" parent="Main/MainContent"]
 layout_mode = 2
 
-[node name="MiniBaseCard2" parent="ColectionBar/ScrollContainer/GridContainer" instance=ExtResource("7_ohrxf")]
+[node name="DeckBar" type="VBoxContainer" parent="Main/MainContent"]
 layout_mode = 2
-
-[node name="MiniBaseCard3" parent="ColectionBar/ScrollContainer/GridContainer" instance=ExtResource("7_ohrxf")]
-layout_mode = 2
-
-[node name="MiniBaseCard4" parent="ColectionBar/ScrollContainer/GridContainer" instance=ExtResource("7_ohrxf")]
-layout_mode = 2
-
-[node name="DeckBar" type="VBoxContainer" parent="."]
-layout_mode = 2
-offset_left = 1014.0
-offset_top = 114.0
-offset_right = 1757.0
-offset_bottom = 1063.0
 size_flags_horizontal = 3
+size_flags_stretch_ratio = 2.0
 theme_override_constants/separation = 40
 
-[node name="Header" type="VBoxContainer" parent="DeckBar"]
+[node name="Header" type="VBoxContainer" parent="Main/MainContent/DeckBar"]
 layout_mode = 2
 
-[node name="HeaderDeck" type="HBoxContainer" parent="DeckBar/Header"]
+[node name="HeaderDeck" type="HBoxContainer" parent="Main/MainContent/DeckBar/Header"]
 layout_mode = 2
-theme_override_constants/separation = 390
+theme_override_constants/separation = 370
 
-[node name="TitleDeck" type="Label" parent="DeckBar/Header/HeaderDeck"]
+[node name="TitleDeck" type="Label" parent="Main/MainContent/DeckBar/Header/HeaderDeck"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 35
 text = "UI_ACTUAL_DECK"
 
-[node name="CountDeck" type="Label" parent="DeckBar/Header/HeaderDeck"]
+[node name="CountDeck" type="Label" parent="Main/MainContent/DeckBar/Header/HeaderDeck"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 30
 text = "0/60"
 horizontal_alignment = 2
 
-[node name="ProgressBar" type="ProgressBar" parent="DeckBar/Header"]
+[node name="ProgressBar" type="ProgressBar" parent="Main/MainContent/DeckBar/Header"]
 layout_mode = 2
 theme_override_colors/font_outline_color = Color(0, 0.219608, 0.509804, 1)
 theme_override_styles/background = SubResource("StyleBoxFlat_7ta10")
@@ -315,40 +299,41 @@ theme_override_styles/fill = SubResource("StyleBoxFlat_q6pgw")
 max_value = 60.0
 show_percentage = false
 
-[node name="HSeparator2" type="HSeparator" parent="DeckBar"]
+[node name="HSeparator2" type="HSeparator" parent="Main/MainContent/DeckBar"]
 layout_mode = 2
 
-[node name="ScrollContainer" type="ScrollContainer" parent="DeckBar"]
+[node name="ScrollContainer" type="ScrollContainer" parent="Main/MainContent/DeckBar"]
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="DeckList" type="VBoxContainer" parent="DeckBar/ScrollContainer"]
+[node name="DeckList" type="VBoxContainer" parent="Main/MainContent/DeckBar/ScrollContainer"]
 clip_contents = true
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme_override_constants/separation = 10
 
-[node name="Info" type="Label" parent="DeckBar"]
+[node name="Info" type="Label" parent="Main/MainContent/DeckBar"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 15
 text = "aaaaaa"
 
-[node name="HSeparator6" type="HSeparator" parent="DeckBar"]
+[node name="HSeparator6" type="HSeparator" parent="Main/MainContent/DeckBar"]
 layout_mode = 2
 size_flags_stretch_ratio = 20.0
 
-[node name="CardsResume" type="FlowContainer" parent="DeckBar"]
+[node name="CardsResume" type="FlowContainer" parent="Main/MainContent/DeckBar"]
 layout_mode = 2
 
 [node name="QuickMenu" parent="." instance=ExtResource("8_cqfg8")]
 layout_mode = 1
+offset_left = -96.0
 
-[connection signal="pressed" from="TopBar/BtnDelete" to="." method="_on_btn_delete_pressed"]
-[connection signal="pressed" from="TopBar/BtnFinish" to="." method="_on_btn_finish_pressed"]
-[connection signal="pressed" from="TopBar/BtnDraft" to="." method="_on_btn_draft_pressed"]
-[connection signal="pressed" from="TopBar/BtnBack" to="." method="_on_btn_back_pressed"]
-[connection signal="text_changed" from="ColectionBar/LineEdit" to="." method="_on_line_edit_text_changed"]
-[connection signal="item_selected" from="ColectionBar/Filter/ButtonFilters/CardTypeOption" to="." method="_on_card_type_option_item_selected"]
-[connection signal="item_selected" from="ColectionBar/Filter/ButtonFilters/EraOption" to="." method="_on_era_option_item_selected"]
-[connection signal="item_selected" from="ColectionBar/Filter/ButtonFilters/AbilityTypeOption" to="." method="_on_ability_type_option_item_selected"]
+[connection signal="pressed" from="Main/TopBar/BtnDelete" to="." method="_on_btn_delete_pressed"]
+[connection signal="pressed" from="Main/TopBar/BtnFinish" to="." method="_on_btn_finish_pressed"]
+[connection signal="pressed" from="Main/TopBar/BtnDraft" to="." method="_on_btn_draft_pressed"]
+[connection signal="pressed" from="Main/TopBar/BtnBack" to="." method="_on_btn_back_pressed"]
+[connection signal="text_changed" from="Main/MainContent/ColectionBar/LineEdit" to="." method="_on_line_edit_text_changed"]
+[connection signal="item_selected" from="Main/MainContent/ColectionBar/Filter/ButtonFilters/CardTypeOption" to="." method="_on_card_type_option_item_selected"]
+[connection signal="item_selected" from="Main/MainContent/ColectionBar/Filter/ButtonFilters/EraOption" to="." method="_on_era_option_item_selected"]
+[connection signal="item_selected" from="Main/MainContent/ColectionBar/Filter/ButtonFilters/AbilityTypeOption" to="." method="_on_ability_type_option_item_selected"]

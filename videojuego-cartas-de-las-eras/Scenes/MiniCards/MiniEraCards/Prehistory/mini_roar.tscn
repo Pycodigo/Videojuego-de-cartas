@@ -1,0 +1,11 @@
+[gd_scene load_steps=4 format=3 uid="uid://dla0dqhvrlh72"]
+
+[ext_resource type="PackedScene" uid="uid://dqy4gsqpkgdo6" path="res://Scenes/MiniCards/MiniEraCards/mini_base_era_card.tscn" id="1_v2biv"]
+[ext_resource type="Script" uid="uid://bk34dbirlcenm" path="res://Scripts/MiniCards/MiniEraCards/Prehistory/mini_roar.gd" id="2_dgij5"]
+[ext_resource type="Texture2D" uid="uid://7rsom41h63x6" path="res://Images/EraIcons/Simbolo Prehistoria.png" id="2_xmk2c"]
+
+[node name="MiniRoar" instance=ExtResource("1_v2biv")]
+script = ExtResource("2_dgij5")
+
+[node name="EraTexture" parent="MiniEraCard" index="2"]
+texture = ExtResource("2_xmk2c")

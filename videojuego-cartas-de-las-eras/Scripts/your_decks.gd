@@ -18,6 +18,10 @@ func _load_all_decks() -> void:
 	# Limpiar el contenedor por si se vuelve a llamar.
 	for deck in deck_container.get_children():
 		deck.queue_free()
+	await get_tree().process_frame
+	print("Scroll:", $ScrollContainer.get_v_scroll_bar().max_value)
+	print("Scroll page:", $ScrollContainer.get_v_scroll_bar().page)
+	print("Scroll value:", $ScrollContainer.scroll_vertical)
 	
 	# Cargar una vez la escena de baraja.
 	var deck_scene := preload("res://Scenes/user_base_deck.tscn")
@@ -51,11 +55,21 @@ func _add_deck_panel(deck_scene: PackedScene, path: String) -> void:
 	
 	# Instancia nueva por cada JSON creado.
 	var panel := deck_scene.instantiate()
+	print("Panel añadido:", panel.size)
+	print("Hijos del Grid:", deck_container.get_child_count())
 	deck_container.add_child(panel)
 	panel.deck_setup(data)
+	print("Altura del ScrollContainer: ", $ScrollContainer.size.y)
+	print("Altura del DeckContainer: ", deck_container.size.y)
+	print("Altura mínima del DeckContainer: ", deck_container.get_combined_minimum_size().y)
 	panel.edit_requested.connect(_on_deck_edit_requested)
 	panel.delete_requested.connect(_on_deck_delete_requested)
 	panel.play_requested.connect(_on_use_deck_requested)
+	
+	await get_tree().process_frame
+	print("Tamaño del panel:", panel.size)
+	print("Mínimo del panel:", panel.get_combined_minimum_size())
+	print("Mínimo del Grid:", deck_container.get_combined_minimum_size())
 
 func _on_deck_edit_requested(deck_data: Dictionary) -> void:
 	# Enviamos los datos de la baraja al 'borrador'.
