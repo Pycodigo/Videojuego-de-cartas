@@ -19,6 +19,9 @@ extends Control
 # Baraja de IA.
 var ai_deck
 
+# Slot de era.
+@onready var era_slot = $SlotEra
+
 # Otros nodos.
 @onready var reset_btn = $ResetBtn
 @onready var finish_turn_btn = $FinishTurnBtn
@@ -367,8 +370,10 @@ func choose_card_to_play() -> Control:
 	
 	var valid_cards: Array = []
 	
-	# Solo mira las cartas válidas (están en la mano).
+	# Solo mira las cartas válidas que SEAN normales (están en la mano).
 	for card in ai_hand.get_children():
+		if card.is_era_type:
+			continue
 		if not card.in_hand or card.is_in_slot:
 			continue
 		
@@ -431,6 +436,41 @@ func _AI_place_card_in_slot(ai_best_card) -> bool:
 	
 	# Todos los slots estaban ocupados.
 	print("Ningún slot está libre.")
+	return false
+
+# Colocar la mejor carta de era en slot.
+func _AI_place_era_card_in_slot(ai_era_card) -> bool:
+	print("IA intenta jugar era: ", ai_era_card.card_name)
+	print("Era jugada este turno: ", era_card_played_this_turn)
+	
+	if ai_era_card == null:
+		return false
+	
+	print("Slot ocupado: ", era_slot.occupied)
+	print("Carta actual del slot: ", era_slot.current_card)
+	# Si había carta de era, se descarta.
+	if active_era_card != null and not era_card_played_this_turn:
+		active_era_card._discard_era_card()
+		active_era_card = null
+	# Comprobar que pueda meter la carta.
+	if era_slot.try_place_card(ai_era_card):
+		# Declarar que la carta de era es la que usamos.
+		ai_era_card.is_in_slot = true
+		ai_era_card.in_hand = false
+		ai_era_card.current_slot = era_slot
+		era_card_played_this_turn = true
+		active_era_card = ai_era_card
+		
+		await _AI_setup_era_card(ai_era_card, era_slot)
+		# Aplicar efectos.
+		if ai_era_card.card_effects:
+			for effect in ai_era_card.card_effects:
+				print("Aplicando efectos...")
+				ai_era_card.effect_manager._apply_effects(effect, player_slots, ai_slots, ai_era_card.era_name)
+		return true
+	
+	# No hubo éxito.
+	print("No se pudo colocar carta de era.")
 	return false
 
 # Comprobar que los slots de la IA contienen cartas.
@@ -637,8 +677,153 @@ func AI_evaluate_action() -> void:
 	# No puede hacer nada más.
 	await _pass_turn()
 
+func AI_evaluate_era() -> void:
+	print("Evaluando cartas de era...")
+	# Si se jugó una carta de era en ese turno, no hace nada.
+	if era_card_played_this_turn:
+		return
+
+	# Guardar mejor carta de era.
+	var best_score: float = 0.0
+	var best_era_card = null
+	# Pillar las cartas del jugador, IA, y el slot de era en juego.
+	var player_cards_slots: Array = []
+	var ai_cards_slots: Array = []
+
+	for slot in player_slots.get_children():
+		if slot == player_discard_slot:
+			continue
+		if slot.occupied:
+			player_cards_slots.append(slot.current_card)
+
+	for ai_slot in ai_slots.get_children():
+		if ai_slot == ai_discard_slot:
+			continue
+
+		if ai_slot.occupied:
+			ai_cards_slots.append(ai_slot.current_card)
+
+	# Obtener carta de era activa.
+	var active_era = null
+	if era_slot.occupied:
+		active_era = era_slot.current_card
+
+	# Conseguir las cartas de era que tenga la IA en mano.
+	var ai_era_cards: Array = []
+	for card in ai_hand.get_children():
+		if not card.in_hand or card.is_in_slot:
+			continue
+
+		if card.is_era_type:
+			ai_era_cards.append(card)
+
+	# Si no hay cartas de era en mano, no hace nada con esto.
+	if ai_era_cards.is_empty():
+		return
+
+	# Recorrer las cartas de era.
+	for era_card in ai_era_cards:
+
+		# Comprobar si la era ya existe en cualquier carta del tablero.
+		var era_already_exists: bool = false
+
+		if active_era != null and active_era.era_name == era_card.era_name:
+			era_already_exists = true
+
+		for player_card in player_cards_slots:
+			if player_card.is_era_type and player_card.era_name == era_card.era_name:
+				era_already_exists = true
+				break
+
+		if not era_already_exists:
+			for ai_card in ai_cards_slots:
+				if ai_card.is_era_type and ai_card.era_name == era_card.era_name:
+					era_already_exists = true
+					break
+		if era_already_exists:
+			print("La era ", era_card.era_name, " ya existe en el tablero. La IA no la juega.")
+			continue
+
+		var score: int = 0
+		'''Puntuación según cuánto beneficie y penalize a la IA y al jugador.
+		La idea: mirar si a la IA le beneficia más que al jugador.
+		Fórmula a usar: score = (beneficio IA - penalización IA) - (benficio jugador - penalización jugador)'''
+		var ai_benefit: int = 0
+		var ai_penalize: int = 0
+		var player_benefit: int = 0
+		var player_penalize: int = 0
+
+		for ai_card in ai_cards_slots:
+			# Comprobar que la era de cada carta coincide con la carta de era.
+			if ai_card.era_name == era_card.era_name:
+				ai_benefit += 2
+			else:
+				ai_penalize += 2
+		for player_card in player_cards_slots:
+			# Comprobar que la era de cada carta coincide con la carta de era.
+			if player_card.era_name == era_card.era_name:
+				player_benefit += 1
+			else:
+				player_penalize += 1
+
+		# Hacer cálculos de puntuación.
+		score = (ai_benefit - ai_penalize) - (player_benefit - player_penalize)
+		if ai_benefit > ai_penalize and score > 0:
+			if score > best_score:
+				best_score = score
+				best_era_card = era_card
+
+	if best_era_card != null:
+		var active_score: float = 0.0
+
+		if active_era != null:
+			var active_ai_benefit: int = 0
+			var active_ai_penalize: int = 0
+			var active_player_benefit: int = 0
+			var active_player_penalize: int = 0
+
+			for ai_card in ai_cards_slots:
+				# Comprobar que la era de cada carta coincide con la carta de era.
+				if ai_card.era_name == active_era.era_name:
+					active_ai_benefit += 2
+				else:
+					active_ai_penalize += 2
+			for player_card in player_cards_slots:
+				# Comprobar que la era de cada carta coincide con la carta de era.
+				if player_card.era_name == active_era.era_name:
+					active_player_benefit += 1
+				else:
+					active_player_penalize += 1
+
+			active_score = (active_ai_benefit - active_ai_penalize) - (active_player_benefit - active_player_penalize)
+
+			# Comprobar si la mejor carta es mejor que la actual.
+			if best_score > active_score:
+				print("Colocando carta de era por la IA...")
+				await _AI_place_era_card_in_slot(best_era_card)
+		else:
+			# Si no había carta de era en juego, se pone la mejor y ya.
+			print("Colocando carta de era por la IA...")
+			await _AI_place_era_card_in_slot(best_era_card)
+
+
 # Pasar turno.
 func _pass_turn() -> void:
+	# Dejamos que la carta de era reste turno, y deje colocar.
+	if turn_cnt > 0:
+		era_card_played_this_turn = false
+	
+	if active_era_card != null:
+		active_era_card.turns_left -= 1
+		active_era_card.turns_text.text = str(active_era_card.turns_left)
+		active_era_card.turns_num_detail.text = str(
+			active_era_card.turns_left, "/", active_era_card.max_turns
+		)
+
+		if active_era_card.turns_left <= 0:
+			active_era_card._discard_era_card()
+			active_era_card = null
+	
 	var has_cards := false
 	
 	# Reiniciamos acciones.
@@ -744,6 +929,7 @@ func _pass_turn() -> void:
 	
 	# La IA actúa solo cuando es su turno.
 	if is_ai_turn and turn_cnt > 0:
+		await AI_evaluate_era()
 		await AI_evaluate_action()
 
 func _draw_per_turn() -> void:
@@ -763,31 +949,13 @@ func _draw_per_turn() -> void:
 				player_energy_bar.spend_energy(-5)
 
 func _on_finish_turn_btn_pressed() -> void:
-	if active_era_card != null:
-		active_era_card.turns_left -= 1
-		active_era_card.turns_text.text = str(active_era_card.turns_left)
-		active_era_card.turns_num_detail.text = str(
-			active_era_card.turns_left, "/", active_era_card.max_turns
-		)
-
-		if active_era_card.turns_left <= 0:
-			for effect in active_era_card.card_effects:
-				active_era_card.effect_manager._revert_effects(
-					effect,
-					player_slots,
-					ai_slots,
-					active_era_card.era_name
-				)
-			active_era_card.queue_free()
-			active_era_card = null
+	era_card_played_this_turn = false
 	
 	if turn_cnt == 0 and player_slots_have_cards():
 		await _AI_reveal_cards()
 		await _pass_turn()
 	else:
 		await _pass_turn()
-	
-	era_card_played_this_turn = false
 
 # Hacer animaciones de volteo.
 func _AI_setup_cards(card, slot) -> void:
@@ -854,6 +1022,65 @@ func _AI_setup_cards(card, slot) -> void:
 	
 	print("Rotación final: ", card.rotation_degrees)
 	print("SETUP: ", card.card_name, " | Final: ", card.rotation_degrees)
+
+
+# Preparar visualmente una carta de era de la IA.
+func _AI_setup_era_card(card, slot) -> void:
+	print("Entrando en _AI_setup_era_card: ", card.card_name)
+	if card.is_setup:
+		return
+
+	card.is_setup = true
+	
+	var slot_rect = slot.get_global_rect()
+	var target_scale = slot_rect.size / card.card_size
+
+	card.slot_scale = target_scale
+	card.slot_pos = slot_rect.position
+	card.card_panel.pivot_offset = Vector2(60, 100)
+
+	var tween = create_tween()
+	tween.set_parallel(true)
+
+	# Colocar y ajustar la carta.
+	tween.tween_property(card, "rotation_degrees", -90, 0.3)\
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+	tween.tween_property(card.card_panel, "scale", target_scale, 0.3)\
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+	tween.tween_property(card.card_panel, "global_position", slot_rect.position, 0.3)\
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+	# Ocultar elementos normales.
+	for element in [card.name_text, card.name_texture, card.effect_text]:
+		tween.tween_property(element, "modulate:a", 0.0, 0.2)\
+			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+	# Mostrar elementos propios de la carta de era.
+	var corners = {
+		card.name_zoom_texture: Vector2(320, -10),
+		card.effect_zoom_texture: Vector2(10, -10),
+		card.turns_border_texture: Vector2(219, 323)
+	}
+
+	for stat_zoom in corners:
+		stat_zoom.visible = true
+		stat_zoom.modulate.a = 0.0
+
+		tween.tween_property(stat_zoom, "rotation_degrees", 90.0, 0.1)\
+			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+		tween.parallel().tween_property(stat_zoom, "scale", Vector2(2, 2), 0.1)\
+			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
+		tween.parallel().tween_property(stat_zoom, "position", corners[stat_zoom], 0.1)\
+			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT).set_delay(0.08)
+
+	await tween.finished
+
+	card.original_position_global = card.card_panel.global_position
+	await _AI_reveal_era_card(card)
 
 
 # Voltear las cartas de la IA y mostrar sus estadísticas.
@@ -931,6 +1158,40 @@ func _AI_reveal_card(card) -> void:
 	).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 	await reveal_tween.finished
+
+# Revelar visualmente una carta de era de la IA.
+func _AI_reveal_era_card(card) -> void:
+	var tween = create_tween()
+	tween.tween_property(card.card_panel, "scale:x", 0.0, 0.2)
+	await tween.finished
+
+	card.cover.visible = false
+	
+	var tween_reveal = create_tween()
+	tween_reveal.set_parallel(true)
+
+	# Recuperar anchura.
+	tween_reveal.tween_property(
+		card.card_panel,
+		"scale:x",
+		card.slot_scale.x,
+		0.2
+	)
+	
+	# Mostrar elementos propios de la carta de era.
+	for element in [
+		card.name_zoom_texture,
+		card.effect_zoom_texture,
+		card.turns_border_texture
+	]:
+		tween_reveal.tween_property(
+			element,
+			"modulate:a",
+			1.0,
+			0.2
+		)
+
+	await tween_reveal.finished
 
 # Animar las estadísticas ampliadas de una carta.
 func _add_reveal_animation(card, reveal_tween: Tween) -> void:

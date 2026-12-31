@@ -229,17 +229,18 @@ func _apply_effect_to_card(effect: CardEffect, target, source_era: String) -> vo
 # Devolver valores a los originales.
 func _revert_effects(effect: CardEffect, player_slots, ai_slots, source_era: String) -> void:
 	var targets: Array = []
+
 	for slot in player_slots.get_children():
 		if slot.occupied:
 			targets.append(slot.current_card)
+
 	for slot in ai_slots.get_children():
 		if slot.occupied:
 			targets.append(slot.current_card)
-
 	for target in targets:
 		if not _matches_effect_target(target, effect, source_era):
 			continue
-
+		
 		match effect.effect_type:
 			CardEffect.EffectType.CHANGE_ATTACK:
 				target.actual_atk = maxi(1, target.actual_atk - effect.value)
@@ -249,9 +250,33 @@ func _revert_effects(effect: CardEffect, player_slots, ai_slots, source_era: Str
 				target.attack_zoom_text.add_theme_color_override("font_color", Color.WHITE)
 
 			CardEffect.EffectType.CHANGE_DEFENSE:
-				target.def_changed -= effect.value
+				var target_value = target.def_changed - effect.value
+				print("Defensa objetivo al revertir: ", target_value)
+				print("Defensa antes de revertir: ", target.def_changed)
+
+				while target.def_changed != target_value:
+					if target.def_changed > target_value:
+						target.def_changed -= 1
+					else:
+						target.def_changed += 1
+
+					await target.get_tree().create_timer(0.08).timeout
+				print("Defensa después de revertir: ", target.def_changed)
+
+				# Revertir también la defensa acumulada si ya se había defendido.
 				if target.def_used > 0:
-					target.def_used = maxi(0, target.def_used - effect.value)
-				_sync_defense_ui(target, maxi(0, target.def_used))
+					var target_used = maxi(0, target.def_used - effect.value)
+
+					while target.def_used != target_used:
+						if target.def_used > target_used:
+							target.def_used -= 1
+						else:
+							target.def_used += 1
+
+						_sync_defense_ui(target, target.def_used)
+						await target.get_tree().create_timer(0.08).timeout
+				else:
+					_sync_defense_ui(target, maxi(0, target.def_used))
+
 				if target.def_changed == 0 and target.def_used == 0:
 					target.defense_zoom_text.add_theme_color_override("font_color", Color.WHITE)

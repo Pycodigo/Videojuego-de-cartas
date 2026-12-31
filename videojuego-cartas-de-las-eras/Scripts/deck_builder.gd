@@ -41,7 +41,7 @@ var filters = {
 	"search_text": "",
 	"card_type": null,
 	"era_name": null,
-	"ability_type": null,
+	"ability_type": null
 }
 
 const CARD_TYPES := [
@@ -431,12 +431,13 @@ func _on_btn_finish_pressed() -> void:
 		"icon": DeckDraft.current_deck.get("icon", ""),
 	}
 	
-	# Guardar cada carta con su cantidad.
+	# Guardar cada carta con su cantidad, y comprobar si es era o no.
 	for mini_card in collection_grid.get_children():
 		if deck_rows.has(mini_card.card_name):
 			deck_data["cards"][mini_card.card_name] = {
 				"amount": deck_rows[mini_card.card_name].count,
-				"texture": mini_card.card_img.resource_path
+				"texture": mini_card.card_img.resource_path,
+				"card_type": mini_card.card_type
 			}
 	
 	DeckDraft.set_draft(deck_data)

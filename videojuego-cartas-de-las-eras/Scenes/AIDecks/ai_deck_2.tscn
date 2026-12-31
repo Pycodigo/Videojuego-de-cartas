@@ -1,4 +1,4 @@
-[gd_scene load_steps=3 format=3 uid="uid://bwfbwib7yg48v"]
+[gd_scene load_steps=3 format=3 uid="uid://cci0mnev4ysb6"]
 
 [ext_resource type="PackedScene" uid="uid://cijc3618b2i0u" path="res://Scenes/base_ai_deck.tscn" id="1_xypxs"]
 [ext_resource type="Script" uid="uid://bmdm3ckpbq61t" path="res://Scripts/AIDecks/ai_deck_2.gd" id="2_e2gqg"]

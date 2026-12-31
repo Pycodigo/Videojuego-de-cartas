@@ -49,7 +49,7 @@ func try_place_card(card) -> bool:
 		return true
 	
 	# Los slots normales solo pueden contener una carta.
-	if occupied:
+	if not card.is_era_type and occupied:
 		return false
 	
 	# Comprobar tipo de carta.

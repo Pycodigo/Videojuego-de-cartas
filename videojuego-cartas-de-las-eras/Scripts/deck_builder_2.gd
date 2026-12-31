@@ -10,6 +10,7 @@ extends Control
 # Ventana para los iconos.
 @onready var cover_selector = $EditPanel/CoverSelector
 @onready var cards_container = $EditPanel/CoverSelector/TabContainer/UI_CARDS/ScrollContainer/CardsContainer
+@onready var eras_container = $EditPanel/CoverSelector/TabContainer/UI_CARD_TYPE_ERA/ScrollContainer/ErasContainer
 
 
 func _ready() -> void:
@@ -49,8 +50,10 @@ func _on_cover_selector_close_requested() -> void:
 	cover_selector.hide()
 
 func _refresh_cards() -> void:
-	# Vaciar el contenedor.
+	# Vaciar los contenedores.
 	for child in cards_container.get_children():
+		child.queue_free()
+	for child in eras_container.get_children():
 		child.queue_free()
 
 	for card in DeckDraft.current_deck["cards"].values():
@@ -66,8 +69,12 @@ func _refresh_cards() -> void:
 		# Cuando se pulse, cambiar icono.
 		card_button.pressed.connect(_on_card_selected.bind(texture))
 
-		cards_container.add_child(card_button)
-
+		# Añadir al contenedor correspondiente.
+		if card["card_type"] == "UI_CARD_TYPE_BASIC":
+			cards_container.add_child(card_button)
+		elif card["card_type"] == "UI_CARD_TYPE_ERA":
+			eras_container.add_child(card_button)
+		
 func _on_card_selected(texture: Texture2D) -> void:
 	deck_icon.texture = texture
 	DeckDraft.current_deck["icon"] = texture.resource_path
@@ -78,6 +85,8 @@ func _on_save_btn_pressed() -> void:
 	# Crear carpeta si no existe.
 	DirAccess.make_dir_recursive_absolute("user://UserDecks")
 	
+	print("Datos del mazo: ", DeckDraft.current_deck)
+	print("Claves disponibles: ", DeckDraft.current_deck.keys())
 	var path := "user://UserDecks/%s.json" % str(DeckDraft.current_deck["id"])
 	print(path)
 	var file := FileAccess.open(path, FileAccess.WRITE)
@@ -89,6 +98,7 @@ func _on_save_btn_pressed() -> void:
 	file.store_string(JSON.stringify(DeckDraft.current_deck, "\t"))
 	print("Archivo guardado en %s" % path)
 	file.close()
+	DeckDraft.clear_draft()
 	get_tree().change_scene_to_file("res://Scenes/main.tscn")
 
 

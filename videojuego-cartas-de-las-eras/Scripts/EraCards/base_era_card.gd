@@ -103,6 +103,9 @@ var slot_pos: Vector2
 var slot_scale: Vector2
 var slot_discard = null
 
+# Comprobar si está o no descartada.
+var era_card_discarded: bool = false
+
 # Comprobar si la carta está en la mano.
 var in_hand: bool = true
 # Obtener posición de la carta en la mano.
@@ -117,6 +120,11 @@ var is_era_type: bool = true
 
 # Duración restante.
 var turns_left: int = 0
+
+# Modificadores.
+var era_atk_modifier: int = 0
+var era_def_modifier: int = 0
+var era_def_used_modifier: int = 0
 
 
 func _ready() -> void:
@@ -297,13 +305,15 @@ func _show_zoom() -> void:
 		var original_pos = {
 			name_zoom_texture:           Vector2(48, 249),          
 			effect_zoom_texture:         Vector2(47, 294),        
-			turns_border_texture:        Vector2(220, 26),
+			turns_border_texture:        Vector2(220, 0),
 		}
 
 		for stat_zoom in original_pos:
 			tween.tween_property(stat_zoom, "rotation_degrees", 0, 0.1)\
 			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 			tween.tween_property(stat_zoom, "modulate:a", 0.0, 0.1)\
+			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+			tween.parallel().tween_property(turns_border_texture, "modulate:a", 1.0, 0.1)\
 			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 			tween.parallel().tween_property(stat_zoom, "scale", Vector2.ONE, 0.1)\
 			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
@@ -317,7 +327,11 @@ func _show_zoom() -> void:
 		)
 		
 		# Poner la carta recta.
-		tween.tween_property(card_panel, "rotation_degrees", 0, 0.1)\
+		tween.tween_property($".", "rotation_degrees", 0, 0.1)\
+			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		tween.parallel().tween_property(card_panel, "rotation_degrees", 0, 0.1)\
+			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		tween.parallel().tween_property(card_panel, "rotation_degrees", 0, 0.1)\
 			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 		
 		# Volver a mostrar elementos.
@@ -381,8 +395,17 @@ func _hide_zoom() -> void:
 	var target_scale = slot_scale if was_zoomed_in_slot else Vector2.ONE
 	
 	# Posición y escala de la carta a la vez.
-	tween.tween_property(card_panel, "global_position", target_pos, 0.3)\
-	.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	if era_card_discarded:
+		# Mover la carta al centro del slot, y rotar.
+		# Usar get_global_rect() para obtener posición y tamaño reales del slot.
+		tween.tween_property(card_panel, "rotation_degrees", 0.0, 0.2)\
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		var slot_rect = slot_discard.get_global_rect()
+		tween.tween_property(card_panel, "global_position", slot_rect.position, 0.1)\
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	else:
+		tween.tween_property(card_panel, "global_position", target_pos, 0.3)\
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	tween.parallel().tween_property(card_panel, "scale", target_scale, 0.3)\
 	.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	if in_hand:
@@ -415,18 +438,28 @@ func _hide_zoom() -> void:
 			tween.parallel().tween_property(element, "modulate:a", 0.0, 0.2)\
 			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 		
+		var corners = {}
+		
 		# Posiciones destino en esquinas (relativas al 300x400 de la carta).
-		var corners = {
-			name_zoom_texture:           Vector2(320, -10),           # Parte superior.
-			effect_zoom_texture:         Vector2(10, -10),          # Parte inferior.
-			turns_border_texture:        Vector2(219, 323)            # Borde derecho superior.
-		}
+		if era_card_discarded:
+			corners = {
+				name_zoom_texture:           Vector2(-50, -20),           # Parte superior.
+				effect_zoom_texture:         Vector2(-50, 350),          # Parte inferior.
+				turns_border_texture:        Vector2(200, 100)            # Borde derecho superior.
+			}
+		else:
+			corners = {
+				name_zoom_texture:           Vector2(320, -10),           # Parte superior.
+				effect_zoom_texture:         Vector2(10, -10),          # Parte inferior.
+				turns_border_texture:        Vector2(219, 323)            # Borde derecho superior.
+			}
 
 		for stat_zoom in corners:
 			stat_zoom.visible = true
 			stat_zoom.modulate.a = 0.0
-			tween.tween_property(stat_zoom, "rotation_degrees", 90, 0.1)\
-			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+			if not era_card_discarded:
+				tween.tween_property(stat_zoom, "rotation_degrees", 90, 0.1)\
+				.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 			tween.tween_property(stat_zoom, "modulate:a", 1.0, 0.1)\
 			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 			tween.parallel().tween_property(stat_zoom, "scale", Vector2(2, 2), 0.1)\
@@ -435,7 +468,8 @@ func _hide_zoom() -> void:
 			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT).set_delay(0.08)
 		
 		# Poner la carta en su rotación anterior.
-		rotate_card_sideways(0.1)
+		if not era_card_discarded:
+			rotate_card_sideways(0.1)
 		
 		was_zoomed_in_slot = false
 
@@ -508,14 +542,19 @@ func _try_drop_on_era_slot() -> void:
 	if era_slot.contains_point(mouse_pos):
 		print("Intentando colocar carta...")
 		if era_slot == current_slot:
-			# Se soltó sobre el mismo slot donde ya estaba: no hay
-			# movimiento real, se queda tal cual (sigue ocupado por ella).
 			card_panel.global_position = original_position_global
 			return
+		print("Bandera: ", board.era_card_played_this_turn)
+		print("Slot ocupado: ", era_slot.occupied)
 		if era_slot.try_place_card(self):
 			print("Slot encontrado: ", era_slot)
 			print("¿Ratón dentro?: ", era_slot.contains_point(mouse_pos))
-			# Guardamos la carta.
+			# Si ya había una carta de era anteriormente, se sustituye por la actual.
+			if board.active_era_card:
+				print("Descartando carta de era anterior...")
+				board.active_era_card._discard_era_card()
+				board.active_era_card = null
+			# Guardamos la nueva carta.
 			board.active_era_card = self
 			# Crear animaciones.
 			var tween = create_tween()
@@ -526,7 +565,7 @@ func _try_drop_on_era_slot() -> void:
 
 			var target_scale = slot_rect.size / card_size
 			slot_scale = target_scale
-			card_panel.pivot_offset = Vector2.ZERO
+			card_panel.pivot_offset = Vector2(60, 100)
 
 			tween.tween_property(card_panel, "rotation_degrees", -90, 0.3)\
 			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
@@ -571,7 +610,7 @@ func _try_drop_on_era_slot() -> void:
 			if card_effects:
 				for effect in card_effects:
 					effect_manager._apply_effects(effect, board.player_slots, board.ai_slots, era_name)
-			era_slot.occupied = false
+			era_slot.occupied = true
 			print("Carta jugada.")
 			in_hand = false
 			board.organize_hand()
@@ -588,6 +627,84 @@ func _try_drop_on_era_slot() -> void:
 	if in_hand:
 		tween.parallel().tween_property(self, "rotation_degrees", hand_rotation, 0.3)\
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+func _discard_era_card() -> void:
+	if is_in_ai:
+		slot_discard = board.ai_discard_slot
+	else:
+		slot_discard = board.player_discard_slot
+	
+	# Si justo la carta muere mientras está en zoom, lo quitamos.
+	if zoom_active:
+		zoom_active = false
+		board.pause_while_zoom = false
+		_hide_zoom()
+	
+	# Marcar que fue descartada.
+	era_card_discarded = true
+	# Quitar los efectos actuales.
+	for effect in card_effects:
+		effect_manager._revert_effects(
+			effect,
+			board.player_slots,
+			board.ai_slots,
+			era_name
+		)
+	
+	
+	# Quitamos la carta del slot (y damos a entender que no está).
+	if current_slot != null:
+		current_slot.remove_card()
+	current_slot = slot_discard
+	current_slot.occupied = false
+	
+	# Mandar dicha carta al slot de descarte.
+	slot_discard.try_place_card(self)
+	
+	# Hacer desaparecer y aparecer la carta en el slot (con animación).
+	# Crear animaciones.
+	var tween = create_tween()
+	print("Rotación antes de descartar: ", card_panel.rotation_degrees)
+
+	# Mover la carta al centro del slot.
+	# Usar get_global_rect() para obtener posición y tamaño reales del slot.
+	var slot_rect = slot_discard.get_global_rect()
+	
+	# La hacemos transparente desaparecer, y la rotamos a su original.
+	tween.tween_property($".", "rotation_degrees", 0.0, 0.2)\
+	.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tween.tween_property(card_panel, "rotation_degrees", 0.0, 0.2)\
+	.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tween.parallel().tween_property(card_panel, "modulate:a", 0.0, 0.2)\
+	.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_property(card_panel, "global_position", slot_rect.position, 0.1)\
+	.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	# Vuelve a aparecer.
+	tween.tween_property(card_panel, "modulate:a", 1.0, 0.2)\
+	.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	await tween.finished
+	print("Rotación después de descartar: ", card_panel.rotation_degrees)
+	
+	# Posiciones destino en esquinas (relativas al 300x400 de la carta).
+	var corners = {
+		name_zoom_texture:           Vector2(-50, -20),           # Parte superior.
+		effect_zoom_texture:         Vector2(-50, 350),          # Parte inferior.
+		turns_border_texture:        Vector2(200, 100)            # Borde derecho superior.
+	}
+	
+	var stat_tween = create_tween()
+	for stat_zoom in corners:
+		stat_zoom.visible = true
+		stat_zoom.modulate.a = 0.0
+		stat_tween.tween_property(stat_zoom, "rotation_degrees", 0, 0.1)\
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		print(stat_zoom.name, " rotación: ", stat_zoom.rotation_degrees)
+		stat_tween.tween_property(stat_zoom, "modulate:a", 1.0, 0.1)\
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		stat_tween.parallel().tween_property(stat_zoom, "scale", Vector2(2, 2), 0.1)\
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		stat_tween.parallel().tween_property(stat_zoom, "position", corners[stat_zoom], 0.1)\
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT).set_delay(0.08)
 
 # Volver a la rotación original (si no está en slot).
 func restore_rotation(duration: float):
